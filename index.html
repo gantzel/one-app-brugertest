@@ -55,6 +55,19 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 .ttabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .cmp td,.cmp th{text-align:right}.cmp td:first-child,.cmp th:first-child{text-align:left}
+.rp{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}
+.rpbox{background:var(--bg);border-radius:20px;width:min(1000px,100%);max-height:100%;overflow:auto;padding:20px}
+.rphead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
+.rpgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+.rpctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+#rpBar{width:100%;accent-color:#00a800;height:28px}
+.rpev{max-height:440px;overflow:auto;font-size:14px;display:grid;gap:2px;margin-top:8px}
+.rpev button{all:unset;display:flex;gap:10px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.rpev button:focus-visible{outline:2px solid var(--g)}
+.rpev button.on{background:var(--card);font-weight:500}
+.rpev .tm{color:var(--mut);width:3.2em;flex:none;font-variant-numeric:tabular-nums}
+.tap{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(0,220,0,.35);border:2px solid #00a800;pointer-events:none;z-index:50}
+@media(max-width:760px){.rpgrid{grid-template-columns:1fr}.rpgrid .phonewrap{max-width:300px;margin:0 auto}}
 .how{margin-top:32px;display:grid;gap:10px;font-size:15px;max-width:52ch}
 .how li{padding-left:4px}
 .preview{display:grid;place-items:center}
@@ -211,6 +224,14 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
   <div id="resBody"></div>
 </div>
 
+<div class="rp hide" id="rp" role="dialog" aria-modal="true" aria-labelledby="rpT"><div class="rpbox">
+  <div class="rphead"><div><h2 id="rpT" class="h" style="margin:0"></h2><p class="mut" id="rpSub" style="font-size:14px"></p></div><button class="btn sm" id="rpX" type="button">Luk</button></div>
+  <div class="rpgrid"><div class="phonewrap" id="rpw2"><div class="sc"></div></div>
+   <div><div class="rpctl"><button class="btn pri sm" id="rpPlay" type="button" style="min-width:96px">▶ Afspil</button><span id="rpTime" class="mut" style="font-variant-numeric:tabular-nums">0:00 / 0:00</span><div class="seg" id="rpSpd" role="group" aria-label="Hastighed"><button type="button" data-spd="1" aria-pressed="true">1×</button><button type="button" data-spd="2" aria-pressed="false">2×</button><button type="button" data-spd="4" aria-pressed="false">4×</button></div></div>
+   <input type="range" id="rpBar" min="0" max="1000" value="0" aria-label="Tidslinje">
+   <p class="note mut" id="rpNote"></p>
+   <div class="rpev" id="rpEv"></div></div></div>
+</div></div>
 <div id="vTest" class="stage hide">
   <div class="fwrap" id="fwrap"></div>
   <div class="toast" id="toast">Tryk 3 gange i øverste venstre hjørne for facilitator-menu</div>
@@ -269,7 +290,9 @@ function frameHTML(turns,cls){
 /* ---------- storage ---------- */
 let db=null,dbState='wait',remote=new Map(),local={};
 try{local=JSON.parse(localStorage.getItem('oa-bt-v1')||'{}')||{}}catch(e){local={}}
-const saveLocal=()=>{try{localStorage.setItem('oa-bt-v1',JSON.stringify(local))}catch(e){}};
+const saveNow=()=>{clearTimeout(slT);try{localStorage.setItem('oa-bt-v1',JSON.stringify(local))}catch(e){}};let slT=0;
+const saveLocal=()=>{clearTimeout(slT);slT=setTimeout(saveNow,400)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow()});window.addEventListener('pagehide',saveNow);
 function setStatus(){
   const d=$('#dbDot'),t=$('#dbTxt');
   const m={wait:['Forbinder til lageret…',1],ok:['Data gemmes i artefaktet og kan ses fra alle dine enheder',1],slow:['Lageret svarer ikke endnu – data gemmes lokalt imens',0],off:['Data gemmes på denne enhed',1],err:['Kunne ikke gemme i lageret – data gemmes lokalt',0]}[dbState];
@@ -346,23 +369,28 @@ function hdrApply(f,st){
   b.style.opacity=p;b.style.pointerEvents=p>.5?'auto':'none';
 }
 function startProto(){
-  turns=[];timers.forEach(clearTimeout);timers=[];
+  lastFH=null;turns=[];timers.forEach(clearTimeout);timers=[];
   const w=$('#fwrap');w.innerHTML=frameHTML([],'')+'<div class="corner" aria-hidden="true"></div>';
   fr=w.querySelector('.frame');fit();
-  {const sc=fr.querySelector('.scroll'),f=fr;let q=0;sc.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;hdrApply(f,sc.scrollTop)})},{passive:true});hdrApply(f,0)}
+  {const sc=fr.querySelector('.scroll'),f=fr;let q=0,sT=0,sTo=0,lastY=0;
+   const logS=()=>{if(!cur||fr!==f)return;const y=Math.round(sc.scrollTop);if(y===lastY)return;lastY=y;log({ty:'s',y})};
+   sc.addEventListener('scroll',()=>{const n=Date.now();if(n-sT>120){sT=n;logS()}clearTimeout(sTo);sTo=setTimeout(logS,160);if(q)return;q=requestAnimationFrame(()=>{q=0;hdrApply(f,sc.scrollTop)})},{passive:true});hdrApply(f,0);
+   const inp=f.querySelector('input');let kTo=0;inp.addEventListener('input',()=>{clearTimeout(kTo);kTo=setTimeout(()=>log({ty:'k',tx:inp.value.slice(0,300)}),250)});
+   f.querySelector('form').addEventListener('submit',()=>{clearTimeout(kTo)},true);}
   fr.addEventListener('pointerdown',rec,true);
   fr.addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)ask(b.dataset.ask,'forslag');if(e.target.closest('.mic'))fr.querySelector('input').focus()});
-  fr.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=fr.querySelector('input');const v=i.value;i.value='';ask(v,'skrevet')});
+  fr.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=fr.querySelector('input');const v=i.value;i.value='';if(v.trim())log({ty:'k',tx:''});ask(v,'skrevet')});
   w.querySelector('.corner').addEventListener('pointerdown',e=>{const n=Date.now();taps=taps.filter(x=>n-x<1000);taps.push(n);if(taps.length>=3){taps=[];openPanel()}});
 }
 const vh=()=>Math.round((window.visualViewport&&visualViewport.height)||innerHeight);
 const isPhone=()=>Math.min(innerWidth,screen.width||innerWidth)<600||matchMedia('(pointer:coarse) and (max-width:900px)').matches;
+let lastFH=null;function logH(h){if(cur&&h!==lastFH){lastFH=h;log({ty:'v',h})}}
 function fit(){if(!fr)return;const w=$('#fwrap'),st=$('#vTest'),sc=fr.querySelector('.scroll');
   const atEnd=sc&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6;
   if(isPhone()){const vv=window.visualViewport,vH=Math.round(vv?vv.height:innerHeight),top=vv?Math.max(0,vv.offsetTop):0,vw=vv?vv.width:innerWidth,k=vw/W,fh=Math.round(vH/k);
     st.style.top=top+'px';st.style.height=vH+'px';st.style.bottom='auto';
-    fr.style.height=fh+'px';fr.classList.add('full');st.classList.add('full');w.style.width=vw+'px';w.style.height=vH+'px';fr.style.transform=`scale(${k})`}
-  else{st.style.top='';st.style.height='';st.style.bottom='';const k=Math.min(innerWidth/W,vh()/H,1.3);fr.style.height=H+'px';fr.classList.remove('full');st.classList.remove('full');w.style.width=W*k+'px';w.style.height=H*k+'px';fr.style.transform=`scale(${k})`}
+    fr.style.height=fh+'px';logH(fh);fr.classList.add('full');st.classList.add('full');w.style.width=vw+'px';w.style.height=vH+'px';fr.style.transform=`scale(${k})`}
+  else{st.style.top='';st.style.height='';st.style.bottom='';const k=Math.min(innerWidth/W,vh()/H,1.3);fr.style.height=H+'px';logH(H);fr.classList.remove('full');st.classList.remove('full');w.style.width=W*k+'px';w.style.height=H*k+'px';fr.style.transform=`scale(${k})`}
   if(sc&&atEnd)sc.scrollTop=sc.scrollHeight;}
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 document.addEventListener('focusin',e=>{if(fr&&e.target.closest&&e.target.closest('.frame')){[60,250,500].forEach(t=>setTimeout(fit,t))}});
@@ -401,7 +429,7 @@ function openPanel(){
 function closePanel(){$('#panel').classList.add('hide')}
 $('#pGo').onclick=closePanel;
 $('#pReset').onclick=()=>{closePanel();log({ty:'r'});startProto()};
-$('#pEnd').onclick=()=>{exitFull();closePanel();timers.forEach(clearTimeout);timers=[];cur.en=Date.now();persist(cur);const n=cur.ev.filter(e=>e.ty==='c').length;$('#saved').textContent=`Gemt: ${cur.p} – ${n} klik.`;cur=null;fr=null;$('#fwrap').innerHTML='';$('#fP').value='';location.hash='';show('home')};
+$('#pEnd').onclick=()=>{exitFull();closePanel();timers.forEach(clearTimeout);timers=[];cur.en=Date.now();persist(cur);saveNow();const n=cur.ev.filter(e=>e.ty==='c').length;$('#saved').textContent=`Gemt: ${cur.p} – ${n} klik.`;cur=null;fr=null;$('#fwrap').innerHTML='';$('#fP').value='';location.hash='';show('home')};
 document.addEventListener('keydown',e=>{if(view!=='test')return;if(e.key==='Escape'){$('#panel').classList.contains('hide')?openPanel():closePanel()}});
 
 /* ---------- results ---------- */
@@ -437,7 +465,7 @@ function renderRes(){
     <div class="box"><h2 class="h">Hvad blev der klikket på · ${esc(SCREENS[rs.s])}</h2>${top.length?top.map(([l,v])=>`<div class="trow"><span class="lb">${esc(l)}${v.d?'<span class="tag">ingen funktion</span>':''}</span><span class="n">${v.n}</span><div class="meter"><i style="width:${Math.round(v.n/mx*100)}%"></i></div></div>`).join(''):'<p class="mut">Ingen klik på denne skærm endnu.</p>'}</div>
     <div class="box"><h2 class="h">Spørgsmål deltagerne skrev selv</h2>${asks.filter(a=>a.src==='skrevet').length?`<div class="qlist">${asks.filter(a=>a.src==='skrevet').map(a=>`<div class="qi"><span class="who">${esc(a.p)}</span><span>${esc(a.tx)}</span></div>`).join('')}</div>`:'<p class="mut">Ingen endnu – alle har brugt forslagene.</p>'}</div>
    </div></div>
-   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num"><button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
   // phone render for screen
   const ex={start:[],venter:[{q:'Forklar regningen',k:'regning',v:false}],regning:[{q:'Forklar regningen',k:'regning',v:true}],forbrug:[{q:'Se forbrug',k:'forbrug',v:true}],betaling:[{q:'Ændre betalingsmetode',k:'betaling',v:true}],andet:[{q:custom.length?custom[custom.length-1].tx:'Eget spørgsmål',k:'andet',v:true}]}[rs.s];
   const w=$('#rpw');w.querySelector('.sc').innerHTML=frameHTML(ex,'static long');
@@ -489,6 +517,59 @@ function renderCmp(all){
   $('#kpis').innerHTML='';
   $('#resBody').innerHTML=`<div class="box"><h2 class="h">Conversational og Personalisation side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
 }
+/* ---------- afspiller ---------- */
+let RP=null;
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const valAt=(arr,T,d)=>{let v=d;for(const[t,x]of arr){if(t<=T)v=x;else break}return v};
+function scrollAt(T){const a=RP.ss;let i=-1;for(let j=0;j<a.length;j++){if(a[j][0]<=T)i=j;else break}
+  if(i<0)return 0;const c=a[i],n=a[i+1];if(n&&n[0]-c[0]<=500){const f=(T-c[0])/(n[0]-c[0]);return c[1]+(n[1]-c[1])*f}return c[1]}
+function openReplay(id){
+  const s=allSessions().find(x=>x.id===id);if(!s)return;
+  const ev=s.ev.filter(e=>e&&typeof e==='object').map(e=>({...e,t:+e.t||0})).sort((a,b)=>a.t-b.t);
+  const last=ev.length?ev[ev.length-1].t:0;const end=Math.max(last+1500,+s.en?(+s.en)-(+s.st):0,2000);
+  let ss=ev.filter(e=>e.ty==='s').map(e=>[e.t,+e.y||0]);const rich=ss.length>0;
+  if(!rich)ss=ev.filter(e=>e.ty==='c'&&e.sy!==undefined).map(e=>[e.t,+e.sy||0]);
+  ev.filter(e=>e.ty==='r').forEach(e=>ss.push([e.t,0]));ss.push([0,0]);ss.sort((a,b)=>a[0]-b[0]);
+  const hs=ev.filter(e=>e.ty==='v').map(e=>[e.t,+e.h||H]);
+  const ks=[];ev.forEach(e=>{if(e.ty==='k')ks.push([e.t,String(e.tx||'')]);if(e.ty==='r')ks.push([e.t,''])});
+  const clicks=ev.filter(e=>e.ty==='c');
+  RP={s,ev,end,ss,hs,ks,clicks,T:0,play:false,spd:1,key:'',raf:0,last:0,ro:null,h:H};
+  $('#rpT').textContent=`${s.p} · ${tName(tvOf(s))}`;
+  $('#rpSub').textContent=new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+mmss(end);
+  $('#rpNote').textContent=rich?'':'Denne session er optaget før afspilleren kom til, så scroll og tekst er tilnærmet ud fra klikkene.';
+  const items=ev.filter(e=>['c','a','r','o'].includes(e.ty));RP.items=items;
+  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
+  setSpd(1);$('#rp').classList.remove('hide');
+  const w=$('#rpw2');RP.ro=new ResizeObserver(()=>fitRP());RP.ro.observe(w);
+  renderRP(true);$('#rpPlay').focus();
+}
+function fitRP(){if(!RP)return;const w=$('#rpw2'),k=w.clientWidth/W;w.querySelector('.sc').style.transform=`scale(${k})`;w.style.height=RP.h*k+'px'}
+function renderRP(force){
+  if(!RP)return;const T=RP.T,w=$('#rpw2'),sc=w.querySelector('.sc');
+  const tu=turnsAt(RP.s,T),h=valAt(RP.hs,T,H);
+  const key=JSON.stringify(tu.map(t=>[t.k,t.q,t.v?1:0]))+'|'+h;
+  if(force||key!==RP.key){RP.key=key;RP.h=h;sc.innerHTML=frameHTML(tu,'static');sc.firstChild.style.height=h+'px';fitRP()}
+  const f=sc.firstChild,box=f.querySelector('.scroll');
+  f.querySelector('input').value=valAt(RP.ks,T,'');
+  const y=scrollAt(T);box.scrollTop=y;hdrApply(f,box.scrollTop);
+  f.querySelectorAll('.tap').forEach(n=>n.remove());
+  RP.clicks.forEach(c=>{const a=T-c.t;if(a>=0&&a<700){const d=document.createElement('div');d.className='tap';d.style.left=(+c.x)+'px';d.style.top=(+c.y)+'px';d.style.opacity=String(1-a/700);d.style.transform=`scale(${.6+a/700*.8})`;f.appendChild(d)}});
+  $('#rpTime').textContent=`${mmss(T)} / ${mmss(RP.end)}`;$('#rpBar').value=String(Math.round(T/RP.end*1000));
+  let cur_i=-1;RP.items.forEach((e,i)=>{if(e.t<=T)cur_i=i});
+  if(cur_i!==RP.ci){RP.ci=cur_i;const bs=$('#rpEv').querySelectorAll('button');bs.forEach((b,i)=>b.classList.toggle('on',i===cur_i));if(bs[cur_i]&&RP.play)bs[cur_i].scrollIntoView({block:'nearest'})}
+}
+function tickRP(now){if(!RP||!RP.play)return;RP.T=Math.min(RP.end,RP.T+(now-RP.last)*RP.spd);RP.last=now;renderRP();if(RP.T>=RP.end){RP.play=false;playBtn();return}RP.raf=requestAnimationFrame(tickRP)}
+function playBtn(){$('#rpPlay').textContent=RP&&RP.play?'❚❚ Pause':'▶ Afspil'}
+function togglePlay(){if(!RP)return;if(RP.play){RP.play=false;cancelAnimationFrame(RP.raf)}else{if(RP.T>=RP.end)RP.T=0;RP.play=true;RP.last=performance.now();RP.raf=requestAnimationFrame(tickRP)}playBtn()}
+function setSpd(n){if(RP)RP.spd=n;$('#rpSpd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.spd===n)))}
+function closeRP(){if(!RP)return;RP.play=false;cancelAnimationFrame(RP.raf);if(RP.ro)RP.ro.disconnect();RP=null;$('#rp').classList.add('hide');$('#rpw2 .sc').innerHTML=''}
+$('#rpPlay').addEventListener('click',togglePlay);
+$('#rpX').addEventListener('click',closeRP);
+$('#rp').addEventListener('click',e=>{if(e.target.id==='rp')closeRP()});
+$('#rpSpd').addEventListener('click',e=>{const b=e.target.closest('[data-spd]');if(b)setSpd(+b.dataset.spd)});
+$('#rpBar').addEventListener('input',e=>{if(!RP)return;RP.T=(+e.target.value)/1000*RP.end;renderRP()});
+$('#rpEv').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b||!RP)return;RP.T=Math.max(0,RP.items[+b.dataset.i].t-400);renderRP()});
+document.addEventListener('keydown',e=>{if(!RP)return;if(e.key==='Escape')closeRP();else if(e.key===' '&&e.target.tagName!=='INPUT'){e.preventDefault();togglePlay()}});
 function draw(cv,pts,pc,Hh){
   const H=Hh;cv.style.height=H+'px';
   const d=Math.min(2,devicePixelRatio||1);cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
@@ -502,6 +583,7 @@ function draw(cv,pts,pc,Hh){
 }
 $('#vRes').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play){openReplay(b.dataset.play);return}
   if(b.dataset.tt){rs.t=b.dataset.tt;rs.s='start';renderRes()}
   else if(b.dataset.scr){rs.s=b.dataset.scr;renderRes()}
   else if(b.dataset.mode){rs.mode=b.dataset.mode;renderRes()}
@@ -511,7 +593,7 @@ $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.
 $('#csvBtn').addEventListener('click',async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['session','test','deltager','opgave','tid_s','type','skaerm','x','y','element','ingen_funktion','tekst']];
-  allSessions().forEach(s=>s.ev.forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
+  allSessions().forEach(s=>s.ev.filter(e=>e&&['c','a','o','r'].includes(e.ty)).forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
   const txt=rows.map(r=>r.map(q).join(';')).join('\n');const b=$('#csvBtn');
   try{await navigator.clipboard.writeText(txt);b.textContent='Kopieret ✓';setTimeout(()=>b.textContent='Kopiér data som CSV',2000)}catch(err){const ta=$('#csvTa');ta.value=txt;ta.classList.remove('hide');ta.select()}
 });
@@ -535,7 +617,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261127085825';
+const BUILD='20261130142622';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
