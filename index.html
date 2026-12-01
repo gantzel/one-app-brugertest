@@ -119,6 +119,22 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .alertb{margin-top:32px;background:#fff1c2;border-radius:16px;padding:16px 20px;display:flex;gap:12px;font-size:14px;line-height:1.3;align-items:flex-start}
 .al-i{width:22px;height:22px;border-radius:50%;background:#1f1f1f;color:#fff;display:grid;place-items:center;font-weight:500;font-size:13px;flex:none}
 .alertb+.vcard{margin-top:16px}.vcard+.vcard{margin-top:16px}
+.ws{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.38);animation:wsfade .25s ease-out both}
+.ws-sh{position:absolute;left:0;right:0;top:10px;bottom:0;background:#fff;border-radius:14px 14px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -6px 24px rgba(0,0,0,.18);animation:wsup .32s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s ease}
+.ws.closing{animation:wsfadeout .25s ease-in both}.ws.closing .ws-sh{transform:translateY(100%)}
+.ws-hd{flex:none;padding:6px 12px 8px;border-bottom:1px solid #ececea;touch-action:none;background:#fff}
+.ws-grab{display:block;width:36px;height:5px;border-radius:3px;background:#cfcfcb;margin:0 auto 6px}
+.ws-row{display:flex;align-items:center;justify-content:space-between}
+.ws-x{border:0;background:none;font:500 16px YouNik,Arial,sans-serif;color:#0a7a0a;padding:6px 4px;width:44px;text-align:right;cursor:pointer}
+.ws-url{display:flex;gap:6px;align-items:center;font-size:13px;color:#333}
+.ws-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ws-pg{position:relative;width:393px}.ws-pg img,.ws-bar img{display:block;width:393px;height:auto;user-select:none;-webkit-user-select:none}
+.ws-hot{position:absolute;display:block}
+.ws-bar{flex:none;position:relative}
+@keyframes wsup{from{transform:translateY(100%)}to{transform:none}}@keyframes wsfade{from{background:rgba(0,0,0,0)}}@keyframes wsfadeout{to{background:rgba(0,0,0,0)}}
+.frame.static .ws,.frame.static .ws-sh{animation:none}
+.frame.long.shopping{height:auto}.frame.long.shopping>.scroll,.frame.long.shopping>.hdr,.frame.long.shopping>.fixl,.frame.long.shopping>.dock{display:none}
+.frame.long .ws{position:relative;inset:auto;background:none}.frame.long .ws-sh{position:relative;top:0;box-shadow:none}.frame.long .ws-sc{overflow:visible}
 .sh-go{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;padding:24px}
 .shop{position:absolute;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;font-family:YouNik,Arial,sans-serif;color:#1d1d1d;overflow:hidden}
 .sh-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e6e6e2}
@@ -310,7 +326,7 @@ const TASKS=[
  {id:'t6',name:'6. Alert og indhold',desc:'Ingen opgave. Deltageren kigger på skærmen. Forstår de alerten, og om de skal gøre noget? Finder de indholdet relevant, og har de lyst til at interagere med det?',chips:[],intro:true}];
 const taskById=id=>TASKS.find(t=>t.id===id)||TASKS[0];
 const KINDS=['regning','betaling','betaling_ja','betaling_nej','forbrug','forslag','skift','skift_ja','skift_nej','overblik','tilbud','kob','beskyt','skaermtid','notif','andet'];
-const SCREENS={start:'Start',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Sendt til yousee.dk',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
+const SCREENS={start:'Start',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Webshop (bottom sheet)',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
 const PLANS=[{name:'50 GB Mobil',price:219,gb:'50'},{name:'Fri Data Mobil',price:299,gb:'70'}];
 const kindOf=q=>{const n=String(q).toLocaleLowerCase('da-DK');
   if(/iphone|smartphone|telefon|ny mobil|købe/.test(n))return'kob';
@@ -372,14 +388,17 @@ function chipsHTML(turns,task){
   if(!list.length)return'';
   return `<div class="chips">${list.map(s=>`<button type="button" class="chip" data-ask="${s}" data-k="${kindOf(s)}" data-t="Forslag: ${s}">${s}</button>`).join('')}</div>`;
 }
-// Den rigtige webshop: appen sender deltageren videre til yousee.dk
-const SHOP_URL='https://yousee.dk/shop/mobiltelefoner/apple/iphone-duo/star-white-256gb?plan=fri-data-mobil&installments=none&insurance=none';
+// Webshoppen åbner i et bottom sheet med et skærmbillede af den rigtige side på yousee.dk (taget 1. dec. 2026)
+const WS_H=3408,WS_BAR=186;
+const WS_SPOTS=[['Produktdatablad',251,243,82,16],['Farve: sort',30,883,38,38],['Farve: hvid',70,883,38,38],['Vælg størrelse',32,962,329,68],['Abonnement',32,1048,329,86],['Betalingsmetode',32,1152,329,68],['Forsikring',32,1238,329,68],['Demo-produkter: 1 butik',232,1325,44,22],['Se alle vores juletilbud',32,2218,329,30],['Fane: Om produktet',16,2338,119,34],['Fane: Bytterabat',144,2338,96,34],['Fane: Specifikationer',249,2338,126,34]];
 function shopHTML(){
-  return `<div class="shop" data-t="Webshop: åbner yousee.dk" data-dead><div class="sh-go"><svg width="44" height="43" viewBox="0 0 37 36"><path d="M12.19 2C7.64 2 4.87 4.36 4.08 9.01L1.18 25.64C.26 30.94 2.84 34 8.06 34h15.76c4.57 0 7.31-2.36 8.12-7.01l2.88-16.63C35.74 5.06 33.16 2 27.94 2H12.19Z" fill="#00DC00"/></svg><p class="sh-hh" style="margin-top:16px">Åbner yousee.dk …</p><a class="sh-cta" style="display:grid;place-items:center;text-decoration:none;margin-top:20px;max-width:240px" href="${SHOP_URL}" data-t="Webshop: åbn link" rel="noopener">Åbn webshoppen</a></div></div>`;
+  return `<div class="ws" data-t="Webshop: baggrund" data-dead data-wsclose><div class="ws-sh"><div class="ws-hd" data-t="Webshop: top" data-dead><span class="ws-grab"></span><div class="ws-row"><span style="width:44px"></span><span class="ws-url"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><rect x=".75" y="5" width="8.5" height="6.25" rx="1.2" fill="#555"/><path d="M2.5 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#555" stroke-width="1.3"/></svg>yousee.dk</span><button type="button" class="ws-x" data-wsclose data-t="Webshop: Luk">Luk</button></div></div>
+  <div class="ws-sc"><div class="ws-pg" data-t="Webshop: side" data-dead><img src="webshop.webp" width="393" height="${WS_H}" alt="Produktsiden for iPhone Duo på yousee.dk" draggable="false">${WS_SPOTS.map(([l,x,y,w,h])=>`<span class="ws-hot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-t="Webshop: ${l}" data-dead></span>`).join('')}</div></div>
+  <div class="ws-bar" data-t="Webshop: prisboks" data-dead><img src="webshop-bar.webp" width="393" height="${WS_BAR}" alt="" draggable="false"><span class="ws-hot" style="left:16px;top:138px;width:361px;height:34px" data-t="Webshop: Læg i kurv" data-dead></span></div></div></div>`;
 }
 function frameHTML(turns,cls,task){
   task=task||'t1';const l=turns[turns.length-1],shop=!!(l&&l.shop);
-  return `<div class="frame ${cls||''}"><div class="scroll"><div class="pc"><section><div class="phl" aria-hidden="true"></div><h1 class="phh" aria-hidden="true">Alt kører, ${NAME}</h1><p class="sub" data-t="Regningstekst" data-dead><span class="m">Din næste regning er</span> <span class="b">384 kr.</span><br><span class="m">og trækkes</span> <span class="b">1. december 2026.</span><br><br><span class="m">Regningen er højere end de seneste<br>3 måneder.</span></p></section>${introHTML(task)}<div class="convo" aria-live="polite">${convoHTML(turns,false)}</div><div class="endsp"></div></div></div><div class="hdr"><div class="hbar" data-t="Fast top" data-dead></div>${LOGO.replace('class="logo"','class="hlogo" data-hdr style="transform:translate(20px,266px)"')}<h1 class="htitle" data-t="Overskrift" data-dead data-hdr style="transform:translate(20px,326px)">Alt kører, ${NAME}</h1></div><div class="fixl">Fast bund – ligger altid nederst på skærmen, uanset hvor man har scrollet hen</div><div class="dock"><div class="dk">${chipsHTML(turns,task)}</div><form class="comp" data-t="Tekstfelt-ramme" data-dead><span class="ic" data-t="Plus-ikon" data-dead>${I_PLUS}</span><input aria-label="Skriv et spørgsmål" autocomplete="off" placeholder="Spørg om hvad som helst..." data-t="Tekstfelt"><button type="button" class="ic mic" aria-label="Åbn tastaturet for indtaling" data-t="Mikrofon">${I_MIC}</button><button type="submit" class="ic send" aria-label="Send spørgsmål" data-t="Send">${I_ARR}</button></form></div>${shop?shopHTML():''}</div>`;
+  return `<div class="frame ${cls||''}${shop?' shopping':''}"><div class="scroll"><div class="pc"><section><div class="phl" aria-hidden="true"></div><h1 class="phh" aria-hidden="true">Alt kører, ${NAME}</h1><p class="sub" data-t="Regningstekst" data-dead><span class="m">Din næste regning er</span> <span class="b">384 kr.</span><br><span class="m">og trækkes</span> <span class="b">1. december 2026.</span><br><br><span class="m">Regningen er højere end de seneste<br>3 måneder.</span></p></section>${introHTML(task)}<div class="convo" aria-live="polite">${convoHTML(turns,false)}</div><div class="endsp"></div></div></div><div class="hdr"><div class="hbar" data-t="Fast top" data-dead></div>${LOGO.replace('class="logo"','class="hlogo" data-hdr style="transform:translate(20px,266px)"')}<h1 class="htitle" data-t="Overskrift" data-dead data-hdr style="transform:translate(20px,326px)">Alt kører, ${NAME}</h1></div><div class="fixl">Fast bund – ligger altid nederst på skærmen, uanset hvor man har scrollet hen</div><div class="dock"><div class="dk">${chipsHTML(turns,task)}</div><form class="comp" data-t="Tekstfelt-ramme" data-dead><span class="ic" data-t="Plus-ikon" data-dead>${I_PLUS}</span><input aria-label="Skriv et spørgsmål" autocomplete="off" placeholder="Spørg om hvad som helst..." data-t="Tekstfelt"><button type="button" class="ic mic" aria-label="Åbn tastaturet for indtaling" data-t="Mikrofon">${I_MIC}</button><button type="submit" class="ic send" aria-label="Send spørgsmål" data-t="Send">${I_ARR}</button></form></div>${shop?shopHTML():''}</div>`;
 }
 // spacer so the newest question can scroll up under the sticky top (like in the Figma screens)
 const TG=124;
@@ -506,13 +525,14 @@ function goFull(){const el=document.documentElement;try{const f=el.requestFullsc
 function exitFull(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(e){}}
 window.addEventListener('resize',fit);
 function log(o){if(!cur)return;o.t=Date.now()-cur.st;const op=cur.o;if(op)o.o=op;cur.ev.push(o);persist(cur)}
+function wsGeo(r,k){const sc=fr&&fr.querySelector('.ws-sc');if(!sc)return{};const b=fr.querySelector('.ws-bar');return{ssy:Math.round(sc.scrollTop),wt:Math.round((sc.getBoundingClientRect().top-r.top)/k),wb:Math.round((b.getBoundingClientRect().top-r.top)/k)}}
 function rec(e){
   if(!cur||$('#panel').classList.contains('hide')===false)return;
   const r=fr.getBoundingClientRect(),k=r.width/W;
   const x=Math.round((e.clientX-r.left)/k*10)/10,y=Math.round((e.clientY-r.top)/k*10)/10;
   const el=e.target.closest('[data-t]');let hx,hy;
   if(el&&el.hasAttribute('data-hdr')){const b=el.getBoundingClientRect();hx=Math.round((e.clientX-b.left)/b.width*100)/100;hy=Math.round((e.clientY-b.top)/b.height*100)/100}
-  log({ty:'c',x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
+  log({ty:'c',x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,...wsGeo(r,k),dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
 }
 function ask(q,src,k,pl,nb){
   const c=String(q||'').trim();if(!c&&!k)return;
@@ -528,8 +548,7 @@ function paint(){
   turns.forEach(t=>{t.qs=1;if(t.v)t.as=1});
   fr.querySelector('.dk').innerHTML=chipsHTML(turns,curTask);
   const l=turns[turns.length-1],sh=fr.querySelector('.shop');
-  if(l&&l.shop&&!sh){fr.insertAdjacentHTML('beforeend',shopHTML());log({ty:'w'});saveNow();setTimeout(()=>{try{location.assign(SHOP_URL)}catch(e){}},500)}
-  if(!(l&&l.shop)&&sh)sh.remove();
+  if(l&&l.shop&&!fr.querySelector('.ws')){fr.insertAdjacentHTML('beforeend',shopHTML());fr.classList.add('shopping');log({ty:'w'});wireSheet()}
   requestAnimationFrame(()=>{const s=fr.querySelector('.scroll'),y=setSpacer(fr);if(y!==null)s.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 function openPanel(){
@@ -579,7 +598,7 @@ function renderRes(){
     <div class="box"><h2 class="h">Hvad blev der klikket på · ${esc(SCREENS[rs.s])}</h2>${top.length?top.map(([l,v])=>`<div class="trow"><span class="lb">${esc(l)}${v.d?'<span class="tag">ingen funktion</span>':''}</span><span class="n">${v.n}</span><div class="meter"><i style="width:${Math.round(v.n/mx*100)}%"></i></div></div>`).join(''):'<p class="mut">Ingen klik på denne skærm endnu.</p>'}</div>
     <div class="box"><h2 class="h">Spørgsmål deltagerne skrev selv</h2>${asks.filter(a=>a.src==='skrevet').length?`<div class="qlist">${asks.filter(a=>a.src==='skrevet').map(a=>`<div class="qi"><span class="who">${esc(a.p)}</span><span>${esc(a.tx)}</span></div>`).join('')}</div>`:'<p class="mut">Ingen endnu – alle har brugt forslagene.</p>'}</div>
    </div></div>
-   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Sendt til yousee.dk':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
   // phone render for screen
   const T=(q,k,o={})=>({q,k,v:o.v===undefined?true:o.v,pl:o.pl,shop:o.shop});
   const B=[T('Forklar regningen','regning')],PB=[T('Ændre betalingsmetode','betaling')],F=[T('Se forbrug','forbrug')],FS=[...F,T(null,'forslag')],SK=[...FS,T('Skift abonnement','skift',{pl:1})],OV=[T('Hvilke abonnementer har jeg?','overblik')];
@@ -593,6 +612,7 @@ function renderRes(){
   const smap=new Map(ss.map(x=>[x.id,x]));let old=0;
   const pts=[];sel.forEach(c=>{const p=place(c,smap.get(c.sid));if(p.reg==='old'){old++;return}
     if(p.reg==='hel'){const bx=p.el==='Logo'?{x:20,y:LY0,w:37,h:36}:{x:20,y:TY0,w:cm.tw,h:33};pts.push({x:bx.x+p.hx*bx.w,y:bx.y+p.hy*bx.h,p:c.p});return}
+    if(p.reg==='wsc'||p.reg==='wsb'){pts.push({x:+c.x,y:(p.reg==='wsc'?cm.wsc:cm.wsb)+p.ry,p:c.p});return}
     const y=p.reg==='dock'?cm.dockTop+p.ry:p.reg==='turn'?(cm.tops[cm.tops.length-1]??0)+p.ry:p.ry;pts.push({x:+c.x,y,p:c.p})});
   const on=$('#oldNote');if(on)on.textContent=old?`${old} klik lå i et tidligere svar længere oppe i samtalen og er ikke med på kortet.`:'';
   if(phoneRO)phoneRO.disconnect();
@@ -606,20 +626,20 @@ function measure(turns,cls,task){
   const key=cls+(task||'t1')+JSON.stringify(turns.map(t=>[t.k,t.q,t.pl,t.v?1:0,t.shop?1:0]));if(mcache.has(key))return mcache.get(key);
   meas.innerHTML=frameHTML(turns,'static '+cls,task);const f=meas.firstChild,pc=f.querySelector('.pc'),top=pc.getBoundingClientRect().top;
   const m={tops:[...pc.querySelectorAll('.turn')].map(e=>e.getBoundingClientRect().top-top),dockH:f.querySelector('.dock').offsetHeight,dockTop:f.querySelector('.dock').getBoundingClientRect().top-f.getBoundingClientRect().top,fh:f.offsetHeight};
-  m.tw=f.querySelector('.htitle').offsetWidth||230;mcache.set(key,m);return m;
+  m.tw=f.querySelector('.htitle').offsetWidth||230;const wsc=f.querySelector('.ws-sc');if(wsc){const fb=f.getBoundingClientRect().top;m.wsc=wsc.getBoundingClientRect().top-fb;m.wsb=f.querySelector('.ws-bar').getBoundingClientRect().top-fb}mcache.set(key,m);return m;
 }
 // rebuild the conversation exactly as it looked when the click happened
 function turnsAt(sess,t){
-  let tu=[];for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='r'||(e.ty==='o'&&e.tk))tu=[];
+  let tu=[];for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='r'||(e.ty==='o'&&e.tk))tu=[];if(e.ty==='x')tu.forEach(x=>x.closed=1);
     if(e.ty==='a'){const c=String(e.tx||'');const k=KINDS.includes(e.s)?e.s:kindOf(c);tu.push({q:e.nb?null:disp(c),k,pl:e.pl,at:+e.t||0})}}
-  return tu.map(x=>({q:x.q,k:x.k,pl:x.pl,v:t-x.at>=650,shop:(x.k==='tilbud'||x.k==='kob')&&t-x.at>=2500}));
+  return tu.map(x=>({q:x.q,k:x.k,pl:x.pl,v:t-x.at>=650,shop:(x.k==='tilbud'||x.k==='kob')&&t-x.at>=2500&&!x.closed}));
 }
 function taskAt(sess,t){let k='t1';for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='o'&&e.tk)k=e.tk}return k}
 // region: dock (fixed bottom), hero (top text), turn (the latest answer or one just like it), old (an earlier, different answer)
 function place(c,sess){
   if(c.hx!==undefined&&c.hx!==null&&Number.isFinite(+c.hx))return{reg:'hel',hx:+c.hx,hy:+c.hy,el:c.el};
   if(c.el==='Fast top')return{reg:'top',ry:+c.y};
-  if(c.s==='shop'){const fh=+c.h||H,y=+c.y;return{reg:'abs',ry:y>fh-200?H-(fh-y):y}}
+  if(c.s==='shop'){const y=+c.y;if(c.wt===undefined)return{reg:'abs',ry:y};if(y>=+c.wb)return{reg:'wsb',ry:y-c.wb};if(y>=+c.wt)return{reg:'wsc',ry:y-c.wt+(+c.ssy||0)};return{reg:'abs',ry:y}}
   const tu=turnsAt(sess,+c.t||0),m=measure(tu,'',taskAt(sess,+c.t||0));const dTop=Number.isFinite(+c.dt)&&c.dt!==undefined?+c.dt:H-m.dockH,y=+c.y;
   if(y>=dTop)return{reg:'dock',ry:y-dTop};
   const dy=y+(+c.sy||0);
@@ -653,15 +673,15 @@ function openReplay(id){
   let ss=ev.filter(e=>e.ty==='s').map(e=>[e.t,+e.y||0]);const rich=ss.length>0;
   if(!rich)ss=ev.filter(e=>e.ty==='c'&&e.sy!==undefined).map(e=>[e.t,+e.sy||0]);
   ev.filter(e=>e.ty==='r'||(e.ty==='o'&&e.tk)).forEach(e=>ss.push([e.t,0]));ss.push([0,0]);ss.sort((a,b)=>a[0]-b[0]);
-  const hs=ev.filter(e=>e.ty==='v').map(e=>[e.t,+e.h||H]);
+  const hs=ev.filter(e=>e.ty==='v').map(e=>[e.t,+e.h||H]);const wss=ev.filter(e=>e.ty==='ws').map(e=>[e.t,+e.y||0]);
   const ks=[];ev.forEach(e=>{if(e.ty==='k')ks.push([e.t,String(e.tx||'')]);if(e.ty==='r'||e.ty==='o')ks.push([e.t,''])});
   const clicks=ev.filter(e=>e.ty==='c');
-  RP={s,ev,end,ss,hs,ks,clicks,T:0,play:false,spd:1,key:'',raf:0,last:0,ro:null,h:H};
+  RP={s,ev,end,ss,hs,ks,wss,clicks,T:0,play:false,spd:1,key:'',raf:0,last:0,ro:null,h:H};
   $('#rpT').textContent=`${s.p} · ${tName(tvOf(s))}`;
   $('#rpSub').textContent=new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+mmss(end);
   $('#rpNote').textContent=rich?'':'Denne session er optaget før afspilleren kom til, så scroll og tekst er tilnærmet ud fra klikkene.';
-  const items=ev.filter(e=>['c','a','r','o','w'].includes(e.ty));RP.items=items;
-  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Sendt til yousee.dk':'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
+  const items=ev.filter(e=>['c','a','r','o','w','x'].includes(e.ty));RP.items=items;
+  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
   setSpd(1);$('#rp').classList.remove('hide');
   const w=$('#rpw2');RP.ro=new ResizeObserver(()=>fitRP());RP.ro.observe(w);
   renderRP(true);$('#rpPlay').focus();
@@ -675,6 +695,7 @@ function renderRP(force){
   const f=sc.firstChild,box=f.querySelector('.scroll');
   f.querySelector('input').value=valAt(RP.ks,T,'');
   const y=scrollAt(T);box.scrollTop=y;hdrApply(f,box.scrollTop);
+  const wsc=f.querySelector('.ws-sc');if(wsc)wsc.scrollTop=valAt(RP.wss,T,0);
   f.querySelectorAll('.tap').forEach(n=>n.remove());
   RP.clicks.forEach(c=>{const a=T-c.t;if(a>=0&&a<700){const d=document.createElement('div');d.className='tap';d.style.left=(+c.x)+'px';d.style.top=(+c.y)+'px';d.style.opacity=String(1-a/700);d.style.transform=`scale(${.6+a/700*.8})`;f.appendChild(d)}});
   $('#rpTime').textContent=`${mmss(T)} / ${mmss(RP.end)}`;$('#rpBar').value=String(Math.round(T/RP.end*1000));
@@ -716,7 +737,7 @@ $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.
 $('#csvBtn').addEventListener('click',async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['session','test','deltager','opgave','tid_s','type','skaerm','x','y','element','ingen_funktion','tekst']];
-  allSessions().forEach(s=>s.ev.filter(e=>e&&['c','a','o','r','w'].includes(e.ty)).forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
+  allSessions().forEach(s=>s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
   const txt=rows.map(r=>r.map(q).join(';')).join('\n');const b=$('#csvBtn');
   try{await navigator.clipboard.writeText(txt);b.textContent='Kopieret ✓';setTimeout(()=>b.textContent='Kopiér data som CSV',2000)}catch(err){const ta=$('#csvTa');ta.value=txt;ta.classList.remove('hide');ta.select()}
 });
@@ -740,7 +761,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261201112626';
+const BUILD='20261201113934';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
@@ -748,7 +769,16 @@ async function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,800);
-window.addEventListener('pageshow',()=>{if(!fr)return;const sh=fr.querySelector('.shop');if(sh)sh.remove();const l=turns[turns.length-1];if(l)l.shop=false});
+function closeSheet(){if(!fr)return;const ws=fr.querySelector('.ws');if(!ws||ws.classList.contains('closing'))return;turns.forEach(t=>t.shop=false);log({ty:'x'});ws.classList.add('closing');setTimeout(()=>{ws.remove();fr&&fr.classList.remove('shopping')},260)}
+function wireSheet(){const ws=fr.querySelector('.ws');if(!ws)return;const sc=ws.querySelector('.ws-sc');let st=0,sTo=0,last=-1;
+  const logW=()=>{const y=Math.round(sc.scrollTop);if(y!==last){last=y;log({ty:'ws',y})}};
+  sc.addEventListener('scroll',()=>{const n=Date.now();if(n-st>120){st=n;logW()}clearTimeout(sTo);sTo=setTimeout(logW,160)},{passive:true});
+  ws.addEventListener('click',e=>{const c=e.target.closest('[data-wsclose]');if(c&&(c.classList.contains('ws-x')||e.target===ws))closeSheet()});
+  const hd=ws.querySelector('.ws-hd'),sh=ws.querySelector('.ws-sh');let y0=null,dy=0;
+  hd.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;sh.style.transition='none';try{hd.setPointerCapture(e.pointerId)}catch(_){}});
+  hd.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`});
+  const up=()=>{if(y0===null)return;y0=null;sh.style.transition='';if(dy>90){closeSheet()}else sh.style.transform='';};
+  hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up);}
 setStatus();route();
 }
 </script>
