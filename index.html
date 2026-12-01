@@ -119,6 +119,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .alertb{margin-top:32px;background:#fff1c2;border-radius:16px;padding:16px 20px;display:flex;gap:12px;font-size:14px;line-height:1.3;align-items:flex-start}
 .al-i{width:22px;height:22px;border-radius:50%;background:#1f1f1f;color:#fff;display:grid;place-items:center;font-weight:500;font-size:13px;flex:none}
 .alertb+.vcard{margin-top:16px}.vcard+.vcard{margin-top:16px}
+.sh-go{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;padding:24px}
 .shop{position:absolute;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;font-family:YouNik,Arial,sans-serif;color:#1d1d1d;overflow:hidden}
 .sh-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e6e6e2}
 .sh-logo{display:flex;gap:8px;align-items:center;font-weight:500;font-size:20px}.sh-ic{display:flex;gap:16px}
@@ -309,7 +310,7 @@ const TASKS=[
  {id:'t6',name:'6. Alert og indhold',desc:'Ingen opgave. Deltageren kigger på skærmen. Forstår de alerten, og om de skal gøre noget? Finder de indholdet relevant, og har de lyst til at interagere med det?',chips:[],intro:true}];
 const taskById=id=>TASKS.find(t=>t.id===id)||TASKS[0];
 const KINDS=['regning','betaling','betaling_ja','betaling_nej','forbrug','forslag','skift','skift_ja','skift_nej','overblik','tilbud','kob','beskyt','skaermtid','notif','andet'];
-const SCREENS={start:'Start',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Webshop',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
+const SCREENS={start:'Start',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Sendt til yousee.dk',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
 const PLANS=[{name:'50 GB Mobil',price:219,gb:'50'},{name:'Fri Data Mobil',price:299,gb:'70'}];
 const kindOf=q=>{const n=String(q).toLocaleLowerCase('da-DK');
   if(/iphone|smartphone|telefon|ny mobil|købe/.test(n))return'kob';
@@ -371,20 +372,10 @@ function chipsHTML(turns,task){
   if(!list.length)return'';
   return `<div class="chips">${list.map(s=>`<button type="button" class="chip" data-ask="${s}" data-k="${kindOf(s)}" data-t="Forslag: ${s}">${s}</button>`).join('')}</div>`;
 }
+// Den rigtige webshop: appen sender deltageren videre til yousee.dk
+const SHOP_URL='https://yousee.dk/shop/mobiltelefoner/apple/iphone-duo/star-white-256gb?plan=fri-data-mobil&installments=none&insurance=none';
 function shopHTML(){
-  return `<div class="shop" data-t="Webshop: side" data-dead>
-  <div class="sh-top"><span class="sh-logo" data-t="Webshop: logo" data-dead><svg width="22" height="21" viewBox="0 0 37 36"><path d="M12.19 2C7.64 2 4.87 4.36 4.08 9.01L1.18 25.64C.26 30.94 2.84 34 8.06 34h15.76c4.57 0 7.31-2.36 8.12-7.01l2.88-16.63C35.74 5.06 33.16 2 27.94 2H12.19Z" fill="#00DC00"/></svg>youSee</span><span class="sh-ic" data-t="Webshop: ikoner" data-dead><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.8"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><svg width="20" height="20" viewBox="0 0 24 24" stroke="#222" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></div>
-  <div class="sh-body"><p class="sh-bc" data-t="Webshop: brødkrumme" data-dead>Mobiltelefoner / <b>iPhone Duo</b></p>
-   <p style="margin-top:20px"><span class="sh-tag">Nyhed</span> <span class="sh-tag">Tilbud</span></p>
-   <p class="sh-brand">Apple</p><h2 class="sh-h" data-t="Webshop: produktnavn" data-dead>iPhone Duo</h2>
-   <div class="sh-pr" data-t="Webshop: pris" data-dead><s>17.999 kr.</s><b>15.399 kr.</b><span class="sh-en">A</span><u>Produktdatablad</u></div>
-   <p class="sh-mut">Rabat 2.600 kr.&nbsp;&nbsp;Med Fri Data Mobil</p>
-   <p class="sh-note">Bemærk, at iPhone Duo kun understøtter eSIM</p>
-   <div class="sh-img" data-t="Webshop: produktbillede" data-dead><svg viewBox="0 0 300 150" width="100%" height="100%"><rect x="20" y="25" width="140" height="100" rx="12" fill="#f4f4f2" stroke="#d6d6d2"/><rect x="160" y="25" width="120" height="100" rx="12" fill="#3b4a5a"/><path d="M160 95c30-25 60-10 120-30v48a12 12 0 0 1-12 12H160Z" fill="#c9b79a" opacity=".8"/><circle cx="45" cy="52" r="13" fill="#2a2a2a"/><circle cx="78" cy="52" r="13" fill="#2a2a2a"/><circle cx="45" cy="52" r="6" fill="#555"/><circle cx="78" cy="52" r="6" fill="#555"/><circle cx="268" cy="38" r="3" fill="#111"/></svg></div>
-  </div>
-  <div class="sh-help" data-t="Webshop: hjælp-boks" data-dead><div><p class="sh-hh">Brug for hjælp til dit køb?</p><p class="sh-hs">Vi ringer dig op inden for 30 sekunder</p></div><button type="button" class="sh-x" data-close data-t="Webshop: luk hjælp" aria-label="Luk">×</button></div>
-  <div class="sh-sheet" data-t="Webshop: betaling" data-dead><span class="sh-hdl"></span><div class="sh-row"><span>Betal nu</span><span>15.399 kr.</span></div><div class="sh-row"><span>Engangsbetaling</span><span>0 kr.</span></div><div class="sh-row"><span>I alt pr. md.</span><span>299 kr./md.</span></div><button type="button" class="sh-cta" data-t="Webshop: Læg i kurv" data-dead>Læg i kurv</button></div>
- </div>`;
+  return `<div class="shop" data-t="Webshop: åbner yousee.dk" data-dead><div class="sh-go"><svg width="44" height="43" viewBox="0 0 37 36"><path d="M12.19 2C7.64 2 4.87 4.36 4.08 9.01L1.18 25.64C.26 30.94 2.84 34 8.06 34h15.76c4.57 0 7.31-2.36 8.12-7.01l2.88-16.63C35.74 5.06 33.16 2 27.94 2H12.19Z" fill="#00DC00"/></svg><p class="sh-hh" style="margin-top:16px">Åbner yousee.dk …</p><a class="sh-cta" style="display:grid;place-items:center;text-decoration:none;margin-top:20px;max-width:240px" href="${SHOP_URL}" data-t="Webshop: åbn link" rel="noopener">Åbn webshoppen</a></div></div>`;
 }
 function frameHTML(turns,cls,task){
   task=task||'t1';const l=turns[turns.length-1],shop=!!(l&&l.shop);
@@ -537,7 +528,8 @@ function paint(){
   turns.forEach(t=>{t.qs=1;if(t.v)t.as=1});
   fr.querySelector('.dk').innerHTML=chipsHTML(turns,curTask);
   const l=turns[turns.length-1],sh=fr.querySelector('.shop');
-  if(l&&l.shop&&!sh)fr.insertAdjacentHTML('beforeend',shopHTML());if(!(l&&l.shop)&&sh)sh.remove();
+  if(l&&l.shop&&!sh){fr.insertAdjacentHTML('beforeend',shopHTML());log({ty:'w'});saveNow();setTimeout(()=>{try{location.assign(SHOP_URL)}catch(e){}},500)}
+  if(!(l&&l.shop)&&sh)sh.remove();
   requestAnimationFrame(()=>{const s=fr.querySelector('.scroll'),y=setSpacer(fr);if(y!==null)s.scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 }
 function openPanel(){
@@ -587,7 +579,7 @@ function renderRes(){
     <div class="box"><h2 class="h">Hvad blev der klikket på · ${esc(SCREENS[rs.s])}</h2>${top.length?top.map(([l,v])=>`<div class="trow"><span class="lb">${esc(l)}${v.d?'<span class="tag">ingen funktion</span>':''}</span><span class="n">${v.n}</span><div class="meter"><i style="width:${Math.round(v.n/mx*100)}%"></i></div></div>`).join(''):'<p class="mut">Ingen klik på denne skærm endnu.</p>'}</div>
     <div class="box"><h2 class="h">Spørgsmål deltagerne skrev selv</h2>${asks.filter(a=>a.src==='skrevet').length?`<div class="qlist">${asks.filter(a=>a.src==='skrevet').map(a=>`<div class="qi"><span class="who">${esc(a.p)}</span><span>${esc(a.tx)}</span></div>`).join('')}</div>`:'<p class="mut">Ingen endnu – alle har brugt forslagene.</p>'}</div>
    </div></div>
-   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Sendt til yousee.dk':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
   // phone render for screen
   const T=(q,k,o={})=>({q,k,v:o.v===undefined?true:o.v,pl:o.pl,shop:o.shop});
   const B=[T('Forklar regningen','regning')],PB=[T('Ændre betalingsmetode','betaling')],F=[T('Se forbrug','forbrug')],FS=[...F,T(null,'forslag')],SK=[...FS,T('Skift abonnement','skift',{pl:1})],OV=[T('Hvilke abonnementer har jeg?','overblik')];
@@ -668,8 +660,8 @@ function openReplay(id){
   $('#rpT').textContent=`${s.p} · ${tName(tvOf(s))}`;
   $('#rpSub').textContent=new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+mmss(end);
   $('#rpNote').textContent=rich?'':'Denne session er optaget før afspilleren kom til, så scroll og tekst er tilnærmet ud fra klikkene.';
-  const items=ev.filter(e=>['c','a','r','o'].includes(e.ty));RP.items=items;
-  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
+  const items=ev.filter(e=>['c','a','r','o','w'].includes(e.ty));RP.items=items;
+  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Sendt til yousee.dk':'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
   setSpd(1);$('#rp').classList.remove('hide');
   const w=$('#rpw2');RP.ro=new ResizeObserver(()=>fitRP());RP.ro.observe(w);
   renderRP(true);$('#rpPlay').focus();
@@ -724,7 +716,7 @@ $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.
 $('#csvBtn').addEventListener('click',async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['session','test','deltager','opgave','tid_s','type','skaerm','x','y','element','ingen_funktion','tekst']];
-  allSessions().forEach(s=>s.ev.filter(e=>e&&['c','a','o','r'].includes(e.ty)).forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
+  allSessions().forEach(s=>s.ev.filter(e=>e&&['c','a','o','r','w'].includes(e.ty)).forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
   const txt=rows.map(r=>r.map(q).join(';')).join('\n');const b=$('#csvBtn');
   try{await navigator.clipboard.writeText(txt);b.textContent='Kopieret ✓';setTimeout(()=>b.textContent='Kopiér data som CSV',2000)}catch(err){const ta=$('#csvTa');ta.value=txt;ta.classList.remove('hide');ta.select()}
 });
@@ -748,7 +740,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261201111717';
+const BUILD='20261201112626';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
@@ -756,6 +748,7 @@ async function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,800);
+window.addEventListener('pageshow',()=>{if(!fr)return;const sh=fr.querySelector('.shop');if(sh)sh.remove();const l=turns[turns.length-1];if(l)l.shop=false});
 setStatus();route();
 }
 </script>
