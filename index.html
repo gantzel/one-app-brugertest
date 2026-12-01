@@ -350,7 +350,7 @@ function answerHTML(t,anim,last){
   case'beskyt':return wrap(`<p data-t="Svartekst" data-dead>Vi har sendt en vejledning til din mail, så du gratis kan beskytte de sidste 4 enheder.</p>`);
   case'skaermtid':return wrap(`<p data-t="Svartekst" data-dead>Her kan du se dit barns skærmtid og sætte grænser for, hvor længe telefonen må bruges om dagen.</p>`);
   case'notif':return wrap(`<p data-t="Svartekst" data-dead>Notifikationer er slået til. Vi giver dig besked, når din regning er klar, eller hvis der sker noget med din forbindelse.</p>`);
-  default:return wrap(`<p data-t="Svartekst" data-dead>Jeg kan ikke svare dig på “${esc(t.q||'')}”. I denne version kan jeg kun svare på regningsspørgsmål. I den rigtige version kan jeg svare dig på alt.</p>`);
+  default:return wrap(`<p data-t="Svartekst" data-dead>Jeg kan ikke svare dig på “${esc(t.q||'')}”. I denne version kan jeg kun svare på regningsspørgsmål. I den rigtige version kan jeg svare dig på alt.</p><p data-t="Svartekst" data-dead style="margin-top:16px">Kan jeg hjælpe dig med noget andet?</p>`);
   }
 }
 function introHTML(task){
@@ -748,7 +748,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261201111256';
+const BUILD='20261201111642';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
