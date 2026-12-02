@@ -358,7 +358,7 @@ function answerHTML(t,anim,last){
   case'betaling':return wrap(`<p data-t="Svartekst" data-dead>Du betaler dine regninger manuelt med MobilePay. Vil du fremover betale dine regninger automatisk med MobilePay?<br><span class="lnk" data-t="Link: Se vilkår for automatisk betaling" data-dead>Se vilkår for automatisk betaling.</span></p>`+btns([['Skift betalingsmetode','betaling_ja'],['Nej tak','betaling_nej']],last));
   case'betaling_ja':return wrap(`<p data-t="Svartekst" data-dead><b>Din betalingsmetode er nu skiftet til automatisk betaling.</b> Dine fremtidige regninger vil automatisk blive betalt med MobilePay og starter med den regning, der bliver oprettet den 1. januar 2027.<br><br>Du skal betale dine regninger, som du plejer, indtil den 1. januar 2027.<br><br><b>Bemærk:</b> Der kan gå op til 10 minutter, før din betalingsmetode er opdateret.</p>`);
   case'betaling_nej':return wrap(`<p data-t="Svartekst" data-dead>Helt i orden. Du fortsætter med at betale dine regninger manuelt med MobilePay.</p>`);
-  case'forbrug':return wrap(`<div data-t="Dataforbrug" data-dead><p class="ul">Dataforbrug</p><div class="bar" style="margin-top:12px"><i style="width:100%;background:#fb8f82"></i></div><p class="ul" style="margin-top:8px;color:rgba(0,0,0,.8)">25 GB brugt af 25 GB</p></div>`+
+  case'forbrug':return wrap(`<div class="surf" style="margin-top:0" data-t="Dataforbrug: 34 21 12 23" data-dead><p class="sl">Mobil</p><p class="sv">34 21 12 23</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">50 GB Mobil</p><p class="sl" style="margin-top:24px">Dataforbrug</p><div class="bar" style="margin-top:12px"><i style="width:100%;background:#ff786e"></i></div><p class="sl" style="margin-top:8px;color:rgba(0,0,0,.8)">25 GB brugt af 25 GB</p></div>`+
       vcard('Hver måned bruger du 25 GB data på dit mobilabonnement.','Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.','Se forslag til abonnementer','forslag',{ic:'#f0ebdc'}));
   case'forslag':return wrap(`<p data-t="Svartekst" data-dead>Du har 25 GB Mobil. Vi vil anbefale dig en af disse to abonnementer.</p>`+PLANS.map((p,i)=>`<div class="plan" data-t="Abonnementskort: ${p.name}" data-dead><p class="pl-l">Abonnement</p><div class="pl-g"><p class="pl-n">${p.name}</p><div><p class="pl-p">${p.price} <small>kr./md.</small></p><ul class="pl-f">${[`Op til ${p.gb} GB data i mere end 100 lande med Roaming World`,'Fri tale og sms i Danmark','YouSee Musik','MobilSikker'].map(f=>`<li>${CHECK}<span>${f}</span></li>`).join('')}</ul><button type="button" class="chip" ${actAttr('Skift abonnement','skift',{pl:i})} data-t="Knap: Vælg (${p.name})">Vælg</button></div></div></div>`).join(''));
   case'skift':return wrap(`<p data-t="Svartekst" data-dead>Du er i gang med at skifte dit mobilabonnement fra 25 GB Mobil til ${P.name}. Vil du skifte til ${P.name}?</p>`+btns([['Skift abonnement','skift_ja',t.pl],['Nej tak','skift_nej',t.pl]],last));
@@ -767,7 +767,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202151226';
+const BUILD='20261202152434';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
