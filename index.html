@@ -230,7 +230,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .frame.mb .vcard{margin-top:16px}
 .m-sec{display:flex;justify-content:space-between;align-items:center}.m-sec p{font-weight:500;font-size:16px}
 .m-lk{border:0;background:none;font:500 14px YouNik,Arial,sans-serif;text-decoration:underline;color:rgba(0,0,0,.8);padding:6px 0;cursor:pointer}
-.m-car{display:flex;gap:12px;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:0 20px;scrollbar-width:none;scroll-snap-type:x mandatory}.m-car::-webkit-scrollbar{display:none}.m-car>*{scroll-snap-align:start}
+.m-car{display:flex;gap:12px;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:0 20px;scroll-padding-inline:20px;scrollbar-width:none;scroll-snap-type:x mandatory}.m-car::-webkit-scrollbar{display:none}.m-car>*{scroll-snap-align:start}
 .m-nav{position:sticky;top:0;background:#fff;height:64px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(34,31,14,.23);z-index:2}.m-nav p{font-weight:500;font-size:16px}
 .m-back{position:absolute;left:8px;top:12px;width:40px;height:40px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .m-pad{padding:40px 20px 0}.m-pad>*+*{margin-top:16px}.m-lead{font-weight:500;font-size:16px;line-height:1.13}
@@ -1081,7 +1081,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202154144';
+const BUILD='20261202155042';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
