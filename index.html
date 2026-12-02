@@ -537,13 +537,15 @@ function rec(e){
   if(el&&el.hasAttribute('data-hdr')){const b=el.getBoundingClientRect();hx=Math.round((e.clientX-b.left)/b.width*100)/100;hy=Math.round((e.clientY-b.top)/b.height*100)/100}
   log({ty:'c',x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,...wsGeo(r,k),dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
 }
+// "Tænke"-tid før svaret kommer, og ventetid før webshoppen åbner (3x de oprindelige 650 ms og 2500 ms)
+const THINK=1950,SHOPWAIT=7500;
 function ask(q,src,k,pl,nb){
   const c=String(q||'').trim();if(!c&&!k)return;
   const kind=KINDS.includes(k)?k:kindOf(c);
   const id=tid++;const t={id,q:nb?null:disp(c),k:kind,pl:pl!==undefined&&pl!==null&&pl!==''?+pl:undefined,v:false};
-  turns.push(t);log({ty:'a',tx:c.slice(0,300),src,s:kind,pl:t.pl,nb:nb?1:undefined});paint();
-  timers.push(setTimeout(()=>{t.v=true;paint()},650));
-  if(kind==='tilbud'||kind==='kob')timers.push(setTimeout(()=>{t.shop=true;paint()},2500));
+  turns.push(t);log({ty:'a',tx:c.slice(0,300),src,s:kind,pl:t.pl,nb:nb?1:undefined,th:THINK,sw:SHOPWAIT});paint();
+  timers.push(setTimeout(()=>{t.v=true;paint()},THINK));
+  if(kind==='tilbud'||kind==='kob')timers.push(setTimeout(()=>{t.shop=true;paint()},SHOPWAIT));
 }
 function paint(){
   if(!fr)return;
@@ -634,8 +636,8 @@ function measure(turns,cls,task){
 // rebuild the conversation exactly as it looked when the click happened
 function turnsAt(sess,t){
   let tu=[];for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='r'||(e.ty==='o'&&e.tk))tu=[];if(e.ty==='x')tu.forEach(x=>x.closed=1);
-    if(e.ty==='a'){const c=String(e.tx||'');const k=KINDS.includes(e.s)?e.s:kindOf(c);tu.push({q:e.nb?null:disp(c),k,pl:e.pl,at:+e.t||0})}}
-  return tu.map(x=>({q:x.q,k:x.k,pl:x.pl,v:x.k==='efter'||t-x.at>=650,shop:(x.k==='tilbud'||x.k==='kob')&&t-x.at>=2500&&!x.closed}));
+    if(e.ty==='a'){const c=String(e.tx||'');const k=KINDS.includes(e.s)?e.s:kindOf(c);tu.push({q:e.nb?null:disp(c),k,pl:e.pl,at:+e.t||0,th:+e.th||650,sw:+e.sw||2500})}}
+  return tu.map(x=>({q:x.q,k:x.k,pl:x.pl,v:x.k==='efter'||t-x.at>=x.th,shop:(x.k==='tilbud'||x.k==='kob')&&t-x.at>=x.sw&&!x.closed}));
 }
 function taskAt(sess,t){let k='t1';for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='o'&&e.tk)k=e.tk}return k}
 // region: dock (fixed bottom), hero (top text), turn (the latest answer or one just like it), old (an earlier, different answer)
@@ -764,7 +766,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202150200';
+const BUILD='20261202150336';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
