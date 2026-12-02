@@ -538,7 +538,7 @@ function rec(e){
   log({ty:'c',x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,...wsGeo(r,k),dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
 }
 // "Tænke"-tid før svaret kommer, og ventetid før webshoppen åbner (3x de oprindelige 650 ms og 2500 ms)
-const THINK=1950,SHOPWAIT=7500;
+const THINK=1950,SHOPWAIT=5000;
 function ask(q,src,k,pl,nb){
   const c=String(q||'').trim();if(!c&&!k)return;
   const kind=KINDS.includes(k)?k:kindOf(c);
@@ -766,7 +766,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202150336';
+const BUILD='20261202150519';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
