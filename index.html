@@ -331,9 +331,10 @@ const KINDS=['efter','regning','betaling','betaling_ja','betaling_nej','forbrug'
 const SCREENS={start:'Start',efter:'Efter webshop (alert og kort)',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Webshop (bottom sheet)',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
 const PLANS=[{name:'50 GB Mobil',price:219,gb:'50'},{name:'Fri Data Mobil',price:299,gb:'70'}];
 const kindOf=q=>{const n=String(q).toLocaleLowerCase('da-DK');
-  if(/iphone|smartphone|telefon|ny mobil|købe/.test(n))return'kob';
+  const phone=/iphone|samsung|galaxy|pixel|smartphone|mobiltelefon|telefon(?!nummer)|\bmobil(er|en|erne)?\b/.test(n);
+  if(phone&&(/køb|anskaf|\bny\b|nye|tilbud|pris|koster|har i|skal have|mangler|vil have|gerne have/.test(n)||/iphone|samsung|galaxy|pixel|smartphone/.test(n)))return'kob';
   if(/hvilke abonnement|mine abonnement|overblik|produkter|har jeg/.test(n))return'overblik';
-  if(/forslag|anbefal|bedre abonnement|billigere|andet abonnement|skifte abonnement|skift abonnement/.test(n))return'forslag';
+  if(/forslag|anbefal|bedre abonnement|billigere|andet abonnement|nyt abonnement|skift\w* (mobil)?abonnement|købe? .*abonnement/.test(n))return'forslag';
   if(/betal|mobilepay|automatisk/.test(n))return'betaling';
   if(/forbrug|data|gb/.test(n))return'forbrug';
   if(/regning|faktura|dyr|højere/.test(n))return'regning';
@@ -763,7 +764,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202145857';
+const BUILD='20261202150200';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
