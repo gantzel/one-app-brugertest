@@ -211,8 +211,8 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .m-tabs{display:flex;border-top:1px solid rgba(34,31,14,.23);padding:6px 0 max(8px,env(safe-area-inset-bottom));background:#fff}
 .m-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:rgba(0,0,0,.56);font:500 12px/14px YouNik,Arial,sans-serif;padding:4px 0;cursor:pointer}
 .m-tab.on{color:rgba(0,0,0,.8)}
-.m-hero{font-weight:400;font-size:48px;line-height:1.04;letter-spacing:-1px;color:rgba(0,0,0,.8);margin:0}.m-hero span{color:rgba(0,0,0,.56)}
-.m-title{font-weight:400;font-size:26px;line-height:27px;margin:0}
+.frame .m-hero{font-weight:400;font-size:48px;line-height:1.04;letter-spacing:-1px;color:rgba(0,0,0,.8);margin:0}.m-hero span{color:rgba(0,0,0,.56)}
+.frame .m-title{font-weight:400;font-size:26px;line-height:27px;margin:0}
 .m-sur{background:#f0f0ec;border-radius:16px;padding:20px}
 .m-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .m-l{font-weight:500;font-size:14px;line-height:16px;color:rgba(0,0,0,.56);display:flex;align-items:center;gap:8px}
@@ -228,7 +228,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .m-dot{width:8px;height:8px;border-radius:50%;background:#00dc00;display:inline-block}
 .m-link{font:500 12px/1.2 YouNik,Arial,sans-serif;text-decoration:underline;margin-top:16px;color:rgba(0,0,0,.8)}
 .frame.mb .vcard{margin-top:16px}
-.m-sec{display:flex;justify-content:space-between;align-items:center}.m-sec p{font-weight:500;font-size:16px}
+.frame.mb .m-pc>.m-sec{margin-top:24px}.m-sec{display:flex;justify-content:space-between;align-items:center}.m-sec p{font-weight:500;font-size:16px}
 .m-lk{border:0;background:none;font:500 14px YouNik,Arial,sans-serif;text-decoration:underline;color:rgba(0,0,0,.8);padding:6px 0;cursor:pointer}
 .m-car{display:flex;gap:12px;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:0 20px;scroll-padding-inline:20px;scrollbar-width:none;scroll-snap-type:x mandatory}.m-car::-webkit-scrollbar{display:none}.m-car>*{scroll-snap-align:start}
 .m-nav{position:sticky;top:0;background:#fff;height:64px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(34,31,14,.23);z-index:2}.m-nav p{font-weight:500;font-size:16px}
@@ -540,7 +540,7 @@ function mbValue(g){
   if(g==='c')return card('Vi har et godt tilbud til dig','Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.','Se tilbud',mAct('nav',' data-p="product"'));
   return'';
 }
-const mbSubCard=(w)=>`<div class="m-sur m-sub" style="${w?`width:${w}px;flex:none`:''}" data-t="Modul: Abonnement 34 21 12 23" data-dead><p class="sl">Mobil</p><p class="sv">34 21 12 23</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">YouSee Mobil 40</p><div class="bar" style="margin-top:20px"><i style="width:12%"></i></div><p class="sl" style="margin-top:8px;color:rgba(0,0,0,.8)">5 GB brugt af 40 GB</p></div>`;
+const mbSubCard=(w)=>`<div class="m-sur m-subc" style="${w?`width:${w}px;flex:none`:''}" data-t="Modul: Abonnement 34 21 12 23" data-dead><p class="sl">Mobil</p><p class="sv">34 21 12 23</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">YouSee Mobil 40</p><div class="bar" style="margin-top:20px"><i style="width:12%"></i></div><p class="sl" style="margin-top:8px;color:rgba(0,0,0,.8)">5 GB brugt af 40 GB</p></div>`;
 function mbHome(st){
   const g=mbGroup(st.task);
   let h=`<h1 class="m-hero"><span>Godmorgen</span><br>Kristian</h1>`;
@@ -1081,7 +1081,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202155042';
+const BUILD='20261202155450';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
