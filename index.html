@@ -117,6 +117,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .pl-f{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.pl-f li{display:flex;gap:8px;font-size:11px;line-height:1.3;align-items:flex-start}.pl-f svg{flex:none;margin-top:-1px}
 .plan .chip{margin-top:14px;height:28px;font-size:12px;padding:0 14px}
 .alertb{margin-top:32px;background:#fb8f82;border-radius:16px;padding:20px;display:flex;gap:16px;align-items:flex-start}
+.ans>.alertb:first-child{margin-top:0}
 .al-t{font-weight:500;font-size:16px;line-height:1.13;margin-top:2px}.al-b{font-size:14px;line-height:1.14;margin-top:8px}
 .al-i{width:22px;height:22px;border-radius:50%;background:#1f1f1f;color:#fff;display:grid;place-items:center;font-weight:500;font-size:13px;flex:none}
 .alertb+.vcard{margin-top:16px}.vcard+.vcard{margin-top:16px}
@@ -326,8 +327,8 @@ const TASKS=[
  {id:'t5',name:'5. Køb smartphone',desc:'Du vil gerne købe en smartphone. Hvad gør du?',chips:[]},
  {id:'t6',name:'6. Alert og indhold',desc:'Ingen opgave. Deltageren kigger på skærmen. Forstår de alerten, og om de skal gøre noget? Finder de indholdet relevant, og har de lyst til at interagere med det?',chips:[],intro:true}];
 const taskById=id=>TASKS.find(t=>t.id===id)||TASKS[0];
-const KINDS=['regning','betaling','betaling_ja','betaling_nej','forbrug','forslag','skift','skift_ja','skift_nej','overblik','tilbud','kob','beskyt','skaermtid','notif','andet'];
-const SCREENS={start:'Start',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Webshop (bottom sheet)',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
+const KINDS=['efter','regning','betaling','betaling_ja','betaling_nej','forbrug','forslag','skift','skift_ja','skift_nej','overblik','tilbud','kob','beskyt','skaermtid','notif','andet'];
+const SCREENS={start:'Start',efter:'Efter webshop (alert og kort)',venter:'Venter på svar',regning:'Svar: regning',betaling:'Svar: betalingsmetode',betaling_ja:'Betalingsmetode skiftet',betaling_nej:'Betaling: nej tak',forbrug:'Svar: forbrug',forslag:'Forslag til abonnementer',skift:'Bekræft skift',skift_ja:'Abonnement skiftet',skift_nej:'Skift: nej tak',overblik:'Overblik',tilbud:'Sender til webshop',kob:'Åbner webshop',shop:'Webshop (bottom sheet)',beskyt:'Svar: beskyt enheder',skaermtid:'Svar: skærmtid',notif:'Svar: notifikationer',andet:'Svar: eget spørgsmål'};
 const PLANS=[{name:'50 GB Mobil',price:219,gb:'50'},{name:'Fri Data Mobil',price:299,gb:'70'}];
 const kindOf=q=>{const n=String(q).toLocaleLowerCase('da-DK');
   if(/iphone|smartphone|telefon|ny mobil|købe/.test(n))return'kob';
@@ -365,14 +366,15 @@ function answerHTML(t,anim,last){
       vcard('Vi har et godt tilbud til dig','Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.','Se tilbud','tilbud',{mt:16}).replace('class="vcard"','class="vcard" style="margin-top:16px"'));
   case'tilbud':return wrap(`<p data-t="Svartekst" data-dead>Øjeblik.. Vi sender dig til YouSees online webshop, hvor du kan læse mere om vores tilbud på iPhone Duo til dig....</p>`);
   case'kob':return wrap(`<p data-t="Svartekst" data-dead>Åbner siden på yousee.dk med iPhone Duo...</p>`);
+  case'efter':return wrap(alertCards());
   case'beskyt':return wrap(`<p data-t="Svartekst" data-dead>Vi har sendt en vejledning til din mail, så du gratis kan beskytte de sidste 4 enheder.</p>`);
   case'skaermtid':return wrap(`<p data-t="Svartekst" data-dead>Her kan du indstille, hvornår og hvor længe dine børn må spille på hverdage.</p>`);
   case'notif':return wrap(`<p data-t="Svartekst" data-dead>Notifikationer er slået til. Vi sender kun beskeder, når det er relevant for dig.</p>`);
   default:return wrap(`<p data-t="Svartekst" data-dead>Jeg kan ikke svare dig på <b>“${esc(t.q||'')}”</b>. I denne version kan jeg kun svare på regningsspørgsmål. I den rigtige version kan jeg svare dig på alt.</p><p data-t="Svartekst" data-dead style="margin-top:16px">Kan jeg hjælpe dig med noget andet?</p>`);
   }
 }
-function introHTML(task){
-  if(!taskById(task).intro)return'';
+function introHTML(task){return taskById(task).intro?alertCards():''}
+function alertCards(){
   return `<div class="alertb" data-t="Alert: Tekniske problemer i Mit YouSee" data-dead><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9.25" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.5"/><path d="M12 7v6.5" stroke="rgba(0,0,0,.8)" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="rgba(0,0,0,.8)"/></svg><div><p class="al-t">Tekniske problemer i Mit YouSee</p><p class="al-b">Vi oplever desværre problemer med appen på grund af ekstra høj aktivitet i forbindelse med Black November.</p></div></div>`+
    vcard('Dine børn spillede i 7 timer i går','Primært mellem kl. 20.00 og 23.00. Det er 2 timer mere end på en typisk hverdag for jer, og det falder sammen med det tidspunkt, hvor belastningen på netværket er størst.','Indstil tidsbegrænsning for gaming','skaermtid')+
    vcard('Notifikationer er slået fra','Derfor så du først her til morgen, at vi havde løst fejlen i løbet af natten. Vi sender i gennemsnit 3 beskeder om måneden, og kun når det er relevant.','Slå notifikationer til','notif')+
@@ -598,12 +600,12 @@ function renderRes(){
     <div class="box"><h2 class="h">Hvad blev der klikket på · ${esc(SCREENS[rs.s])}</h2>${top.length?top.map(([l,v])=>`<div class="trow"><span class="lb">${esc(l)}${v.d?'<span class="tag">ingen funktion</span>':''}</span><span class="n">${v.n}</span><div class="meter"><i style="width:${Math.round(v.n/mx*100)}%"></i></div></div>`).join(''):'<p class="mut">Ingen klik på denne skærm endnu.</p>'}</div>
     <div class="box"><h2 class="h">Spørgsmål deltagerne skrev selv</h2>${asks.filter(a=>a.src==='skrevet').length?`<div class="qlist">${asks.filter(a=>a.src==='skrevet').map(a=>`<div class="qi"><span class="who">${esc(a.p)}</span><span>${esc(a.tx)}</span></div>`).join('')}</div>`:'<p class="mut">Ingen endnu – alle har brugt forslagene.</p>'}</div>
    </div></div>
-   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(SCREENS[e.s]||e.s)+')</span>':e.ty==='a'?(e.s==='efter'?'Alert og kort vist':'Spurgte: “'+esc(e.tx)+'”'):e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
   // phone render for screen
   const T=(q,k,o={})=>({q,k,v:o.v===undefined?true:o.v,pl:o.pl,shop:o.shop});
   const B=[T('Forklar regningen','regning')],PB=[T('Ændre betalingsmetode','betaling')],F=[T('Se dataforbrug','forbrug')],FS=[...F,T(null,'forslag')],SK=[...FS,T('Skift abonnement','skift',{pl:1})],OV=[T('Hvilke abonnementer har jeg?','overblik')];
   const lastCustom=custom.length?custom[custom.length-1].tx:'Eget spørgsmål';
-  const ex={start:[],venter:[T('Forklar regningen','regning',{v:false})],regning:B,betaling:PB,betaling_ja:[...PB,T('Skift betalingsmetode','betaling_ja')],betaling_nej:[...PB,T('Nej tak','betaling_nej')],forbrug:F,forslag:FS,skift:SK,skift_ja:[...SK,T('Skift abonnement','skift_ja',{pl:1})],skift_nej:[...SK,T('Nej tak','skift_nej',{pl:1})],overblik:OV,tilbud:[...OV,T(null,'tilbud')],kob:[T('Jeg vil gerne købe den nye iPhone Duo','kob')],shop:[T('Jeg vil gerne købe den nye iPhone Duo','kob',{shop:true})],beskyt:[T(null,'beskyt')],skaermtid:[T(null,'skaermtid')],notif:[T(null,'notif')],andet:[T(lastCustom,'andet')]}[rs.s]||[];
+  const ex={start:[],venter:[T('Forklar regningen','regning',{v:false})],regning:B,betaling:PB,betaling_ja:[...PB,T('Skift betalingsmetode','betaling_ja')],betaling_nej:[...PB,T('Nej tak','betaling_nej')],forbrug:F,forslag:FS,skift:SK,skift_ja:[...SK,T('Skift abonnement','skift_ja',{pl:1})],skift_nej:[...SK,T('Nej tak','skift_nej',{pl:1})],overblik:OV,tilbud:[...OV,T(null,'tilbud')],kob:[T('Jeg vil gerne købe den nye iPhone Duo','kob')],shop:[T('Jeg vil gerne købe den nye iPhone Duo','kob',{shop:true})],efter:[T('Jeg vil gerne købe den nye iPhone Duo','kob'),T(null,'efter')],beskyt:[T(null,'beskyt')],skaermtid:[T(null,'skaermtid')],notif:[T(null,'notif')],andet:[T(lastCustom,'andet')]}[rs.s]||[];
   const smap0=new Map(ss.map(x=>[x.id,x]));const tc={};sel.forEach(c=>{const k=taskAt(smap0.get(c.sid),+c.t||0);tc[k]=(tc[k]||0)+1});
   let ctask=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0]?.[0]||(rs.o!=='alle'?(TASKS.find(t=>t.name===rs.o)||{}).id:null)||'t1';
   if(['beskyt','skaermtid','notif'].includes(rs.s))ctask='t6';
@@ -632,7 +634,7 @@ function measure(turns,cls,task){
 function turnsAt(sess,t){
   let tu=[];for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='r'||(e.ty==='o'&&e.tk))tu=[];if(e.ty==='x')tu.forEach(x=>x.closed=1);
     if(e.ty==='a'){const c=String(e.tx||'');const k=KINDS.includes(e.s)?e.s:kindOf(c);tu.push({q:e.nb?null:disp(c),k,pl:e.pl,at:+e.t||0})}}
-  return tu.map(x=>({q:x.q,k:x.k,pl:x.pl,v:t-x.at>=650,shop:(x.k==='tilbud'||x.k==='kob')&&t-x.at>=2500&&!x.closed}));
+  return tu.map(x=>({q:x.q,k:x.k,pl:x.pl,v:x.k==='efter'||t-x.at>=650,shop:(x.k==='tilbud'||x.k==='kob')&&t-x.at>=2500&&!x.closed}));
 }
 function taskAt(sess,t){let k='t1';for(const e of sess.ev){if(!e||(+e.t||0)>t)break;if(e.ty==='o'&&e.tk)k=e.tk}return k}
 // region: dock (fixed bottom), hero (top text), turn (the latest answer or one just like it), old (an earlier, different answer)
@@ -681,7 +683,7 @@ function openReplay(id){
   $('#rpSub').textContent=new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+mmss(end);
   $('#rpNote').textContent=rich?'':'Denne session er optaget før afspilleren kom til, så scroll og tekst er tilnærmet ud fra klikkene.';
   const items=ev.filter(e=>['c','a','r','o','w','x'].includes(e.ty));RP.items=items;
-  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?'Spurgte: “'+esc(e.tx)+'”':e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
+  $('#rpEv').innerHTML=items.map((e,i)=>`<button type="button" data-i="${i}"><span class="tm">${mmss(e.t)}</span><span>${e.ty==='c'?esc(e.el)+(+e.d?' <span class="tag">ingen funktion</span>':''):e.ty==='a'?(e.s==='efter'?'Alert og kort vist':'Spurgte: “'+esc(e.tx)+'”'):e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span></button>`).join('')||'<p class="mut">Ingen handlinger</p>';
   setSpd(1);$('#rp').classList.remove('hide');
   const w=$('#rpw2');RP.ro=new ResizeObserver(()=>fitRP());RP.ro.observe(w);
   renderRP(true);$('#rpPlay').focus();
@@ -761,7 +763,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202145631';
+const BUILD='20261202145857';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
@@ -769,7 +771,9 @@ async function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,800);
-function closeSheet(){if(!fr)return;const ws=fr.querySelector('.ws');if(!ws||ws.classList.contains('closing'))return;turns.forEach(t=>t.shop=false);log({ty:'x'});ws.classList.add('closing');setTimeout(()=>{ws.remove();fr&&fr.classList.remove('shopping')},260)}
+function closeSheet(){if(!fr)return;const ws=fr.querySelector('.ws');if(!ws||ws.classList.contains('closing'))return;turns.forEach(t=>t.shop=false);log({ty:'x'});ws.classList.add('closing');
+  const t={id:tid++,q:null,k:'efter',v:true,qs:1};turns.push(t);log({ty:'a',tx:'',src:'auto',s:'efter',nb:1});
+  setTimeout(()=>{ws.remove();if(fr){fr.classList.remove('shopping');paint()}},260)}
 function wireSheet(){const ws=fr.querySelector('.ws');if(!ws)return;const sc=ws.querySelector('.ws-sc');let st=0,sTo=0,last=-1;
   const logW=()=>{const y=Math.round(sc.scrollTop);if(y!==last){last=y;log({ty:'ws',y})}};
   sc.addEventListener('scroll',()=>{const n=Date.now();if(n-st>120){st=n;logW()}clearTimeout(sTo);sTo=setTimeout(logW,160)},{passive:true});
