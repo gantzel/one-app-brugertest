@@ -316,7 +316,7 @@ const I_MIC='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
 const I_ARR='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m11.25 4.41-1.18 1.18 3.58 3.58H3.16v1.66h10.49l-3.58 3.58 1.18 1.18L16.84 10l-5.59-5.59Z" fill="#323232"/></svg>';
 const LOGO='<svg class="logo" data-t="Logo" data-dead width="37" height="36" viewBox="0 0 37 36" aria-hidden="true"><path d="M12.19 2C7.64 2 4.87 4.36 4.08 9.01L1.18 25.64C.26 30.94 2.84 34 8.06 34h15.76c4.57 0 7.31-2.36 8.12-7.01l2.88-16.63C35.74 5.06 33.16 2 27.94 2H12.19Z" fill="#00DC00"/></svg>';
 // Test-varianter: sæt ready:true og en prototype ind, når test B er bygget
-const TESTS=[{id:'a',name:'Conversational',desc:'',ready:true},{id:'b',name:'Personalisation',desc:'Ikke bygget endnu',ready:false}];
+const TESTS=[{id:'a',name:'Conversational',desc:'',ready:true},{id:'b',name:'Module based',desc:'Ikke bygget endnu',ready:false}];
 const tvOf=s=>(s&&s.tv)||'a';const tName=id=>(TESTS.find(t=>t.id===id)||{name:id}).name;
 /* ---------- Conversational v2 (fra Figma: One App Prototype) ---------- */
 const NAME='Kristian';
@@ -664,7 +664,7 @@ function renderCmp(all){
     return{t,n,v:[n,n?fmtT(med(dur)):'–',n?(tot/n).toFixed(1).replace('.',','):'–',tot?Math.round(dead/tot*100)+' %':'–',first.length?fmtT(med(first)):'–',n?own:'–']}});
   const H=['Sessioner','Varighed (median)','Klik pr. session','Klik uden funktion','Tid til første klik (median)','Spørgsmål skrevet selv'];
   $('#kpis').innerHTML='';
-  $('#resBody').innerHTML=`<div class="box"><h2 class="h">Conversational og Personalisation side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
+  $('#resBody').innerHTML=`<div class="box"><h2 class="h">Conversational og Module based side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
 }
 /* ---------- afspiller ---------- */
 let RP=null;
@@ -767,7 +767,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202152434';
+const BUILD='20261202153138';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
