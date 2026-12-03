@@ -262,7 +262,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .frame.mb .m-pc0 .ws-pg{width:393px}
 
 .frame .m-hero{white-space:nowrap}
-.m-full1{min-height:0}
+.m-netw{display:flex;align-items:center;justify-content:space-between;gap:16px}.m-netw .m-link{margin-top:0;flex:none}
 .m-amt2{font-size:48px}.m-amt2 small{font-size:20px;color:rgba(0,0,0,.8);letter-spacing:0;margin-left:4px}
 .m-sur[data-ma]{cursor:pointer}
 .m-sn{font-size:14px;line-height:1.15;font-weight:400}.m-sn b{font-weight:500}
@@ -569,7 +569,7 @@ const mbAuto=()=>mCard('95 % bruger automatisk betaling','Du betaler manuelt –
 const mbOffer=()=>mCard('Vi har et godt tilbud til dig','Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.','Se tilbud',mAct('nav',' data-p="product"'));
 const mbNotif=()=>mCard('Notifikationer er slået fra','Derfor så du først her til morgen, at vi havde løst fejlen i løbet af natten. Vi sender i gennemsnit 3 beskeder om måneden, og kun når det er relevant.','Slå notifikationer til',mAct('ask',' data-q="Slå notifikationer til" data-k="notif" data-nb'));
 const mbData=()=>`<div class="m-sur m-sm" ${mAct('nav',' data-p="usage" data-sub="0"')} data-t="Modul: Data"><p class="m-l">Data</p><p class="m-big">0 <small>GB tilbage</small></p><div class="bar" style="margin-top:12px"><i style="width:100%;background:#ff786e"></i></div></div>`;
-const mbNet=(full)=>`<div class="m-sur m-sm${full?' m-full1':''}" data-t="Modul: Netværk" data-dead><p class="m-l"><i class="m-dot"></i>Netværk</p><p class="m-big">Alt kører</p><p class="m-link" data-t="Link: Tjek forbindelse" data-dead>Tjek forbindelse</p></div>`;
+const mbNet=(full)=>full?`<div class="m-sur m-netw" data-t="Modul: Netværk" data-dead><div><p class="m-l"><i class="m-dot"></i>Netværk</p><p class="m-big">Alt kører</p></div><p class="m-link" data-t="Link: Tjek forbindelse" data-dead>Tjek forbindelse</p></div>`:`<div class="m-sur m-sm" data-t="Modul: Netværk" data-dead><p class="m-l"><i class="m-dot"></i>Netværk</p><p class="m-big">Alt kører</p><p class="m-link" data-t="Link: Tjek forbindelse" data-dead>Tjek forbindelse</p></div>`;
 const mbTwo=()=>`<div class="m-two">${mbData()}${mbNet()}</div>`;
 const mbDataBig=()=>`<div class="m-sur" ${mAct('nav',' data-p="usage" data-sub="0"')} data-t="Modul: Data"><p class="m-l">Data</p><p class="m-amt m-amt2">0 <small>GB tilbage</small></p><div class="bar" style="margin-top:24px"><i style="width:100%;background:#ff786e"></i></div><p class="m-note">Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.</p><div class="m-btns">${mBtn('Se forslag til abonnement',mAct('nav',' data-p="plans"'))}</div></div>`;
 const mbNote=()=>`<div class="sdiv"></div><p class="m-sn"><b>Bemærk:</b> Dette abonnement skifter til Fri Data Mobil den 1. Januar 2027</p>`;
@@ -1136,7 +1136,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203130725';
+const BUILD='20261203131252';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
