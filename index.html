@@ -557,7 +557,7 @@ const scrLabel=k=>k&&k.startsWith('m:')?mbLabel(k):(SCREENS[k]||k);
 /* ---- markup ---- */
 const mBtn=(l,attrs,cls='')=>`<button type="button" class="m-btn ${cls}" ${attrs} data-t="Knap: ${esc(l)}">${l}</button>`;
 const mAct=(a,extra='')=>`data-ma="${a}"${extra}`;
-const SUBS=[{nr:'34 21 12 23',name:'25 GB Mobil',used:25,of:25,price:179},{nr:'87 45 12 17',name:'50 GB Mobil',used:5,of:50,price:199}];
+const SUBS=[{nr:'34 21 12 23',name:'25 GB Mobil',used:25,of:25,price:199},{nr:'87 45 12 17',name:'50 GB Mobil',used:5,of:50,price:219}];
 const mbBar=(p,red)=>`<div class="bar"><i style="width:${Math.max(4,Math.round(p*100))}%;${red?'background:#ff786e':''}"></i></div>`;
 function mbBill(full,cls){
   const rows=full?`<div class="m-rows">${[['Betalingsdato','1. Dec. 2026'],['Kontonummer','456 5445 5467'],['Regning nr.','35']].map(([a,b])=>`<div class="m-r"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`:'';
@@ -595,15 +595,15 @@ function mbBills(st){
 const mbNav=(title)=>`<div class="m-nav"><button type="button" class="m-back" ${mAct('nav',' data-p="back"')} data-t="Tilbage" aria-label="Tilbage">${MBI.back}</button><p>${title}</p></div>`;
 function mbSubs(st){return mbNav('Abonnementer')+`<div class="m-pad">${mbSubCard(0,0,mbSwitched(st))}${mbSubCard(1,0)}${mbOffer()}</div>`}
 const mbList=(rows)=>`<div class="m-list">${rows.map(([l,a])=>`<button type="button" class="m-li" ${a||'data-dead'} data-t="Række: ${esc(l)}"><span>${l}</span>${MBI.arr}</button>`).join('')}</div>`;
-function mbSub(st){const S=SUBS[st.sub]||SUBS[0];const n=S.name.replace(/^(\d+) GB Mobil$/,'Mobil $1 GB');
+function mbSub(st){const S=SUBS[st.sub]||SUBS[0];const n=S.name;
   return mbNav('Dit abonnement','home')+`<div class="m-pad m-pad40"><div><p class="m-h16">Mobilabonnement</p><div class="m-cream" data-t="Modul: Mobilabonnement" data-dead><div class="m-mrow">${MBI.mob}<div><p class="m-iv">${n}</p><p class="m-il" style="margin:4px 0 0">${S.nr}</p></div></div><div class="sdiv"></div><p class="m-il">• Abonnement ${S.price} kr./md.</p></div></div>
-  <div><p class="m-h16">Forbrug</p>${mbList([['Forbrug i August',mAct('nav',` data-p="usage" data-sub="${st.sub}"`)],['Forbrugsspecifikationer']])}</div>
+  <div><p class="m-h16">Forbrug</p>${mbList([['Forbrug i december',mAct('nav',` data-p="usage" data-sub="${st.sub}"`)],['Forbrugsspecifikationer']])}</div>
   <div><p class="m-h16">Administrer dit abonnement</p>${mbList([['Indstillinger'],['Simkort'],['Tilkøb'],['Abonnementsperiode'],['Skift abonnement',mAct('nav',' data-p="plans"')],['Bruger og ejer']])}</div></div>`}
 function mbUsage(st){const S=SUBS[st.sub]||SUBS[0];const full=S.used>=S.of;
   return mbNav('Forbrug','sub')+`<div class="m-pad m-pad40"><div class="m-tabsg"><span class="on" data-t="Fane: Data" data-dead>Data</span><span data-t="Fane: Tale" data-dead>Tale</span><span data-t="Fane: Sms" data-dead>Sms</span></div>
-  ${full?mCard(`Hver måned bruger du ${S.used} GB data på dit mobilabonnement med ${S.of} GB data.`,'Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.','Se forslag til abonnement',mAct('nav',' data-p="plans"'),{ic:'#f0ebdc'}).replace('class="vt"','class="vt" style="margin-bottom:8px"').replace('class="vb"','class="vb" style="margin-top:0"'):''}
-  <div><h2 class="m-h26">Data</h2><p class="m-lead2">Du har fri data i Danmark og du kan max bruge 55 GB data i udlandet. Hvis du overskrider det dataforbrug, der er inkluderet i abonnementet, nedsættes hastigheden til 1 Mbit/s.</p></div>
-  <div><p class="m-h16">Dit forbrug i August</p><p class="m-il" style="margin-top:4px">Dit forbrug nulstilles om 6 dage</p><div class="m-cream" style="margin-top:16px" data-t="Modul: Data brugt" data-dead><p class="m-il">Data brugt</p><div style="margin-top:12px">${mbBar(S.used/S.of,full)}</div><p class="m-il" style="color:rgba(0,0,0,.8);margin-top:8px">${S.used} GB brugt af ${S.of} GB</p></div></div></div>`}
+  <div><h2 class="m-h26">Data</h2><p class="m-lead2">Hvis du overskrider det dataforbrug, der er inkluderet i abonnementet, nedsættes hastigheden til 1 Mbit/s.</p></div>
+  <div><p class="m-h16">Dit forbrug i december</p><p class="m-il" style="margin-top:4px">Dit forbrug nulstilles om 22 dage</p><div class="m-cream" style="margin-top:16px" data-t="Modul: Data brugt" data-dead><p class="m-il">Data brugt</p><div style="margin-top:12px">${mbBar(S.used/S.of,full)}</div><p class="m-il" style="color:rgba(0,0,0,.8);margin-top:8px">${S.used} GB brugt af ${S.of} GB</p></div></div>
+  ${full?mCard(`Hver måned bruger du ${S.used} GB data på dit mobilabonnement med ${S.of} GB data.`,'Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.','Se forslag til abonnement',mAct('nav',' data-p="plans"'),{ic:'#f0ebdc'}).replace('class="vt"','class="vt" style="margin-bottom:8px"').replace('class="vb"','class="vb" style="margin-top:0"'):''}</div>`}
 function mbPlanCard(p,i,badge,btn){
   return `<div class="plan" data-t="Abonnementskort: ${p.name}" data-dead><div class="m-top"><p class="pl-l">Abonnement</p>${badge||''}</div><div class="pl-g"><p class="pl-n">${p.name}</p><div><p class="pl-p">${p.price} <small>kr./md.</small></p><ul class="pl-f">${[`Op til ${p.gb} GB data i mere end 100 lande med Roaming World`,'Fri tale og sms i Danmark','YouSee Musik','MobilSikker'].map(f=>`<li>${CHECK}<span>${f}</span></li>`).join('')}</ul>${btn?`<button type="button" class="chip m-velg" ${mAct('tray',` data-pl="${i}"`)} data-t="Knap: Vælg (${p.name})">Vælg</button>`:''}</div></div></div>`;
 }
@@ -1136,7 +1136,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203135118';
+const BUILD='20261203140120';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
