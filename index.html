@@ -849,7 +849,7 @@ document.addEventListener('fullscreenchange',fit);document.addEventListener('web
 function goFull(){const el=document.documentElement;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f){const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function exitFull(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(e){}}
 window.addEventListener('resize',fit);
-function log(o){if(!cur)return;o.t=Date.now()-cur.st;const op=cur.o;if(op)o.o=op;cur.ev.push(o);persist(cur)}
+function log(o){if(!cur)return;o.t=Date.now()-cur.st;const op=cur.o;if(op&&o.o===undefined)o.o=op;cur.ev.push(o);persist(cur)}
 function wsGeo(r,k){const sc=fr&&fr.querySelector('.ws-sc');if(!sc)return{};const b=fr.querySelector('.ws-bar');return{ssy:Math.round(sc.scrollTop),wt:Math.round((sc.getBoundingClientRect().top-r.top)/k),wb:Math.round((b.getBoundingClientRect().top-r.top)/k)}}
 function rec(e){
   if(!cur||$('#panel').classList.contains('hide')===false)return;
@@ -857,7 +857,7 @@ function rec(e){
   const x=Math.round((e.clientX-r.left)/k*10)/10,y=Math.round((e.clientY-r.top)/k*10)/10;
   const el=e.target.closest('[data-t]');let hx,hy;
   if(el&&el.hasAttribute('data-hdr')){const b=el.getBoundingClientRect();hx=Math.round((e.clientX-b.left)/b.width*100)/100;hy=Math.round((e.clientY-b.top)/b.height*100)/100}
-  if(cur.tv==='b'){log({ty:'c',x,y,s:mbKey(MS,mbNow()),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,h:fr.offsetHeight,...mbGeo(r,k)});return}
+  if(cur.tv==='b'){log({ty:'c',x,y,o:(TASKS[mbLay(MS)-1]||TASKS[0]).name,s:mbKey(MS,mbNow()),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,h:fr.offsetHeight,...mbGeo(r,k)});return}
   log({ty:'c',x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,...wsGeo(r,k),dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
 }
 // "Tænke"-tid før svaret kommer, og ventetid før webshoppen åbner (3x de oprindelige 650 ms og 2500 ms)
@@ -907,7 +907,7 @@ function renderRes(){
   $('#kpis').innerHTML=[[ss.length,'sessioner'],[clicks.length,'klik i alt'],[clicks.length?Math.round(dead/clicks.length*100)+' %':'–','klik uden funktion'],[own,'spørgsmål skrevet selv']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span class="mut">${esc(s)}</span></div>`).join('');
   if(!ss.length){$('#resBody').innerHTML='<div class="box empty"><h2 class="h">Ingen sessioner med '+esc(tName(rs.t))+' endnu</h2><p class="mut">Start en test, så dukker heatmaps og klik op her.</p><p style="margin-top:16px"><a class="btn pri" href="#" style="display:inline-flex;align-items:center;text-decoration:none">Start første test</a></p></div>';return}
   const parts=[...new Set(ss.map(s=>s.p))];const pc=p=>COLS[parts.indexOf(p)%COLS.length];
-  const tasks=[...new Set(clicks.map(c=>c.o).filter(Boolean))];
+  const tasks=[...new Set([...TASKS.map(t=>t.name),...clicks.map(c=>c.o).filter(Boolean)])];
   if(rs.p!=='alle'&&!parts.includes(rs.p))rs.p='alle';if(rs.o!=='alle'&&!tasks.includes(rs.o))rs.o='alle';
   const base=clicks.filter(c=>(rs.p==='alle'||c.p===rs.p)&&(rs.o==='alle'||c.o===rs.o));
   const cnt=k=>base.filter(c=>c.s===k).length;
@@ -1147,7 +1147,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203143120';
+const BUILD='20261203143837';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
