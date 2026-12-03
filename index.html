@@ -255,7 +255,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .m-sbtn{height:32px;border-radius:999px;border:2px solid rgba(0,0,0,.8);background:#fff;font:500 16px YouNik,Arial,sans-serif;color:rgba(0,0,0,.8);cursor:pointer}
 .m-cbody{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .m-ok{width:64px;height:64px;border-radius:50%;background:#00dc00;display:grid;place-items:center;margin-bottom:16px;flex:none}
-.m-ctext{font-size:16px;line-height:1.25;margin-top:20px;align-self:stretch}
+.m-ctext{font-size:16px;line-height:1.13;margin-top:20px;align-self:stretch;text-align:center}.m-cbody .m-h2{max-width:280px;line-height:1.1}.m-cbody{padding-bottom:44px}
 .m-pbar{position:relative}
 .frame.static .m-in{animation:none}
 .frame.mb.long{height:auto}.frame.mb.long .m-pc{padding-bottom:24px}.frame.mb.long .m-pc0{padding-bottom:0}.frame.mb.long .mscroll{position:relative;inset:auto;overflow:visible}.frame.mb.long .mdock{position:relative}
@@ -1136,7 +1136,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203140408';
+const BUILD='20261203140651';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
