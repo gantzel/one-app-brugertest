@@ -530,9 +530,9 @@ function mbApply(st,e){
   switch(e.ty){
   case'o':if(e.tk)return mbInit(e.tk);return st;
   case'r':return mbInit(st.task);
-  case'nav':if(st.pend){st.expl=true;st.pend=0}if(st.pend2){st.done2=true;st.pend2=0}if(e.p==='back'){st.page=st.hist.pop()||'home'}else{if(e.p==='home'||e.p==='bills'||e.p==='shop')st.hist=[];else if(st.page!==e.p)st.hist.push(st.page);st.page=e.p}if(e.sub!==undefined)st.sub=+e.sub;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
-  case'a':{const kk=KINDS.includes(e.s)?e.s:kindOf(String(e.tx||''));if(kk==='regning')st.pend=1;if(kk==='betaling_ja'){st.auto=true;st.pend2=1}}st.chat.open=true;st.chat.turns.push({q:e.nb?null:String(e.tx||''),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
-  case'chat':if(e.v!=='open'){if(st.pend){st.expl=true;st.pend=0}if(st.pend2){st.done2=true;st.pend2=0;st.page='home';st.hist=[];st.sc.s=0}}if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false;st.chat.turns=[]}return st;
+  case'nav':if(st.pend){st.expl=true;st.pend=0}if(st.pend2){st.done2=true;st.pend2=0}st.pend3=0;if(e.p==='back'){st.page=st.hist.pop()||'home'}else{if(e.p==='home'||e.p==='bills'||e.p==='shop')st.hist=[];else if(st.page!==e.p)st.hist.push(st.page);st.page=e.p}if(e.sub!==undefined)st.sub=+e.sub;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
+  case'a':{const kk=KINDS.includes(e.s)?e.s:kindOf(String(e.tx||''));if(kk==='regning')st.pend=1;if(kk==='betaling_ja'){st.auto=true;st.pend2=1}if(kk==='skift_ja'){st.sw=true;st.pend3=1}}st.chat.open=true;st.chat.turns.push({q:e.nb?null:String(e.tx||''),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
+  case'chat':if(e.v!=='open'){if(st.pend){st.expl=true;st.pend=0}if(st.pend2||st.pend3){if(st.pend2)st.done2=true;st.pend2=0;st.pend3=0;st.page='home';st.hist=[];st.sc.s=0}}if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false;st.chat.turns=[]}return st;
   case'tray':st.tray=e.v==='close'?null:{pl:+e.pl||0};if(e.v!=='close')st.lastPl=+e.pl||0;st.chat.open=false;st.sc.ts=0;return st;
   case'conf':if(e.v==='betaling')st.auto=true;if(e.v==='skift')st.sw=true;st.conf=e.v||null;if(e.v){st.tray=null;st.chat.open=false}return st;
   case's':st.sc.s=+e.y||0;return st;
@@ -544,14 +544,15 @@ function mbApply(st,e){
 }
 function mbFold(sess,T){let st=mbInit('t1');for(const e of sess.ev){if(!e||(+e.t||0)>T)break;st=mbApply(st,e)}return st}
 const mbGroup=t=>String(t||'t1').slice(1);
+function mbLay(st){const n=+mbGroup(st.task);if(n<=3&&st.sw)return 4;if(n<=2&&st.done2)return 3;if(n===1&&st.expl)return 2;return n}
 function mbKey(st,T){
   if(st.conf)return'm:conf_'+st.conf;
   if(st.tray)return'm:tray';
   if(st.chat.open){const l=st.chat.turns[st.chat.turns.length-1];return'm:chat_'+(!l?'tom':T-l.at<l.th?'venter':l.k)}
-  return'm:'+st.page+(st.page==='home'||st.page==='bills'&&st.task==='t2'?'_'+mbGroup(st.task)+(st.page==='home'&&(st.task==='t1'||st.task==='t2')?(st.done2?'x':st.task==='t1'&&st.expl?'x':''):''):'')+(st.page==='sub'||st.page==='usage'?'_'+st.sub:'');
+  return'm:'+st.page+(st.page==='home'||st.page==='bills'&&st.task==='t2'?'_'+mbGroup(st.task)+(st.page==='home'&&mbLay(st)!==+mbGroup(st.task)?'x'+mbLay(st):''):'')+(st.page==='sub'||st.page==='usage'?'_'+st.sub:'');
 }
-const MBL={'m:home_1':'Forside (opgave 1)','m:home_1x':'Forside (opgave 1, efter forklaring)','m:home_2x':'Forside (opgave 2, efter skift)','m:home_2':'Forside (opgave 2)','m:home_3':'Forside (opgave 3)','m:home_4':'Forside (opgave 4)','m:home_5':'Forside (opgave 5)','m:home_6':'Forside (opgave 6)','m:bills':'Regninger og betaling','m:bills_2':'Regninger og betaling (opgave 2)','m:sub_0':'Dit abonnement (25 GB)','m:sub_1':'Dit abonnement (50 GB)','m:usage_0':'Forbrug (25 GB)','m:usage_1':'Forbrug (50 GB)','m:subs':'Abonnementer','m:plans':'Skift abonnement','m:shop':'Shop: mobiltelefoner','m:product':'Shop: iPhone Duo','m:tray':'Bekræft skift (tray)','m:conf_betaling':'Bekræftelse: betaling','m:conf_skift':'Bekræftelse: abonnement','m:chat_tom':'AI Chat (tom)','m:chat_venter':'AI Chat: venter på svar'};
-const mbLabel=k=>MBL[k]||(k.startsWith('m:chat_')?'AI Chat: '+(SCREENS[k.slice(7)]||k.slice(7)).replace(/^Svar: /,''):k);
+const MBL={'m:home_1':'Forside (opgave 1)','m:home_2':'Forside (opgave 2)','m:home_3':'Forside (opgave 3)','m:home_4':'Forside (opgave 4)','m:home_5':'Forside (opgave 5)','m:home_6':'Forside (opgave 6)','m:bills':'Regninger og betaling','m:bills_2':'Regninger og betaling (opgave 2)','m:sub_0':'Dit abonnement (25 GB)','m:sub_1':'Dit abonnement (50 GB)','m:usage_0':'Forbrug (25 GB)','m:usage_1':'Forbrug (50 GB)','m:subs':'Abonnementer','m:plans':'Skift abonnement','m:shop':'Shop: mobiltelefoner','m:product':'Shop: iPhone Duo','m:tray':'Bekræft skift (tray)','m:conf_betaling':'Bekræftelse: betaling','m:conf_skift':'Bekræftelse: abonnement','m:chat_tom':'AI Chat (tom)','m:chat_venter':'AI Chat: venter på svar'};
+const mbLabel=k=>MBL[k]||(/^m:home_\dx\d$/.test(k)?`Forside (opgave ${k[7]}, efter ${({2:'forklaret regning',3:'skift af betaling',4:'skift af abonnement'})[k[9]]})`:'')||(k.startsWith('m:chat_')?'AI Chat: '+(SCREENS[k.slice(7)]||k.slice(7)).replace(/^Svar: /,''):k);
 const scrLabel=k=>k&&k.startsWith('m:')?mbLabel(k):(SCREENS[k]||k);
 /* ---- markup ---- */
 const mBtn=(l,attrs,cls='')=>`<button type="button" class="m-btn ${cls}" ${attrs} data-t="Knap: ${esc(l)}">${l}</button>`;
@@ -581,7 +582,7 @@ function mbAlerts(){
    mCard('Vi har blokeret 16 trusler for dig','Det var 412 i Oktober. De fleste var phishing forsøg på dit barns telefon.','Beskyt de sidste 4, gratis',mAct('ask',' data-q="Beskyt de sidste 4, gratis" data-k="beskyt" data-nb'),{extra:`<div style="margin-top:16px">${mbBar(.58)}</div><p class="vt" style="margin-top:8px">Beskyttet: 4 ud af 8 devices</p>`});
 }
 function mbHome(st){
-  const early=st.task==='t1'||st.task==='t2';const t=early&&st.done2?'t3':st.task==='t1'&&st.expl?'t2':st.task;
+  const t='t'+mbLay(st);
   let h=`<h1 class="m-hero"><span>Hej</span> Kristian</h1>`;
   const body={t1:()=>mbBill(false)+mbTwo()+mbAuto(),t2:()=>mbAuto()+mbTwo(),t3:()=>mbDataBig()+mbNet(1),t4:()=>mbOffer()+mbNet(1),t5:()=>mbNet(1)+mbOffer()+mbNotif(),t6:()=>mbAlerts()}[t]||(()=>'');
   return h+body()+mbSubsSec();
@@ -947,7 +948,7 @@ function renderRes(){
 function mbCanon(key,ss,sel){
   const smap=new Map(ss.map(x=>[x.id,x]));const c=sel[0];
   if(c&&smap.get(c.sid)){const st=mbFold(smap.get(c.sid),+c.t||0);st.sc={};return st}
-  const k=key.slice(2);const st=mbInit(/^home_\d/.test(k)?'t'+k.slice(5,6):k==='bills_2'?'t2':'t1');if(k==='home_1x')st.expl=true;if(k==='home_2x'){st.done2=true;st.auto=true}
+  const k=key.slice(2);const st=mbInit(/^home_\d/.test(k)?'t'+k.slice(5,6):k==='bills_2'?'t2':'t1');{const m=k.match(/^home_\dx(\d)$/);if(m){if(m[1]==='2')st.expl=true;if(m[1]==='3'){st.done2=true;st.auto=true}if(m[1]==='4')st.sw=true}}
   const pk=k.replace(/_\d$/,'');if(['bills','subs','plans','shop','product','sub','usage'].includes(pk)){st.page=pk;const n=k.match(/^(sub|usage)_(\d)/);if(n)st.sub=+n[2]}
   if(k==='tray'){st.page='plans';st.tray={pl:1};st.lastPl=1}
   if(k.startsWith('conf_'))st.conf=k.slice(5);
@@ -957,7 +958,7 @@ function mbCanon(key,ss,sel){
 }
 const mbcache=new Map();
 function mbMeasure(st,T,ov){
-  const key=JSON.stringify([st.page,st.sub,st.auto,st.sw,st.expl,st.done2,st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th])]);if(mbcache.has(key))return mbcache.get(key);
+  const key=JSON.stringify([st.page,st.sub,st.auto,st.sw,st.expl,st.done2,mbLay(st),st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th])]);if(mbcache.has(key))return mbcache.get(key);
   meas.innerHTML=mbHTML(st,T,'static'+(ov?'':' long'));const f=meas.firstChild;
   if(ov){f.style.height=H+'px';const o=f.querySelector('.m-ovsc');const ex=o?Math.max(0,o.scrollHeight-o.clientHeight):0;f.style.height=(H+ex)+'px'}
   const fb=f.getBoundingClientRect().top,o=f.querySelector('.m-ovsc');
@@ -1045,7 +1046,7 @@ function fitRP(){if(!RP)return;const w=$('#rpw2'),k=w.clientWidth/W;w.querySelec
 function renderRP(force){
   if(!RP)return;const T=RP.T,w=$('#rpw2'),sc=w.querySelector('.sc');
   if(tvOf(RP.s)==='b'){const st=mbFold(RP.s,T),h=valAt(RP.hs,T,H);
-    const key=JSON.stringify([st.page,st.sub,st.auto,st.sw,st.expl,st.done2,st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th]),h]);
+    const key=JSON.stringify([st.page,st.sub,st.auto,st.sw,st.expl,st.done2,mbLay(st),st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th]),h]);
     if(force||key!==RP.key){RP.key=key;RP.h=h;sc.innerHTML=mbHTML(st,T,'static');sc.firstChild.style.height=h+'px';fitRP();const cb=sc.querySelector('.mc-body');if(cb)sp(cb)}
     const f=sc.firstChild;f.querySelector('.mscroll').scrollTop=st.sc.s||0;
     const cb=f.querySelector('.mc-body');if(cb){const l=cb.querySelectorAll('.turn');cb.scrollTop=st.sc.cs!==undefined?st.sc.cs:(l.length?l[l.length-1].offsetTop-16:0)}
@@ -1130,7 +1131,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203120306';
+const BUILD='20261203120726';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
