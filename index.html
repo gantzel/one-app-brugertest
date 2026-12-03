@@ -650,14 +650,15 @@ function mbDispatch(e){
 }
 function mbRender(e){
   if(!fr)return;
-  const sc=fr.querySelector('.mscroll'),keep=sc&&!(e&&(e.ty==='nav'||e.ty==='o'||e.ty==='r'))?sc.scrollTop:0;
+  const pk=MS.page+'|'+mbLay(MS)+'|'+MS.sub,same=fr.dataset.pk===pk;
+  const sc=fr.querySelector('.mscroll'),keep=sc&&same&&!(e&&(e.ty==='nav'||e.ty==='o'||e.ty==='r'))?sc.scrollTop:0;
   const chatSc=fr.querySelector('.mc-body');const keepC=chatSc?chatSc.scrollTop:0;
   const inp=fr.querySelector('.mdock input'),iv=inp?inp.value:'';
   const w=$('#fwrap');const old=fr;
   const tmp=document.createElement('div');tmp.innerHTML=mbHTML(MS,mbNow(),'');const nf=tmp.firstChild;
   nf.style.cssText=old.style.cssText;nf.className=old.className.replace(/\bm-hasov\b/,'')+(nf.classList.contains('m-hasov')?' m-hasov':'');
   nf.dataset.pg=MS.page;
-  old.replaceWith(nf);fr=nf;mbWire();
+  old.replaceWith(nf);fr=nf;fr.dataset.pk=pk;mbWire();
   const sc2=fr.querySelector('.mscroll');sc2.scrollTop=keep;
   const i2=fr.querySelector('.mdock input');if(i2)i2.value=iv;
   const cb=fr.querySelector('.mc-body');
@@ -718,7 +719,7 @@ function mbStart(){
   mbTimers.forEach(clearTimeout);mbTimers=[];lastFH=null;
   MS=mbInit(curTask);
   const w=$('#fwrap');w.innerHTML=mbHTML(MS,0,'')+'<div class="corner" aria-hidden="true"></div>';
-  fr=w.querySelector('.frame');fit();mbWire();
+  fr=w.querySelector('.frame');fr.dataset.pk=MS.page+'|'+mbLay(MS)+'|'+MS.sub;fit();mbWire();
 }
 function mbGeo(r,k){
   const g={};const sc=fr.querySelector('.mscroll');g.sy=Math.round(sc.scrollTop);
@@ -1135,7 +1136,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203124627';
+const BUILD='20261203124928';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
