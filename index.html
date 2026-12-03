@@ -557,7 +557,7 @@ const scrLabel=k=>k&&k.startsWith('m:')?mbLabel(k):(SCREENS[k]||k);
 /* ---- markup ---- */
 const mBtn=(l,attrs,cls='')=>`<button type="button" class="m-btn ${cls}" ${attrs} data-t="Knap: ${esc(l)}">${l}</button>`;
 const mAct=(a,extra='')=>`data-ma="${a}"${extra}`;
-const SUBS=[{nr:'34 21 12 23',name:'25 GB Mobil',used:25,of:25,price:199},{nr:'87 45 12 17',name:'50 GB Mobil',used:5,of:50,price:219}];
+const SUBS=[{nr:'34 21 12 23',name:'25 GB Mobil',used:25,of:25,price:179},{nr:'87 45 12 17',name:'50 GB Mobil',used:5,of:50,price:219}];
 const mbBar=(p,red)=>`<div class="bar"><i style="width:${Math.max(4,Math.round(p*100))}%;${red?'background:#ff786e':''}"></i></div>`;
 function mbBill(full,cls){
   const rows=full?`<div class="m-rows">${[['Betalingsdato','1. Dec. 2026'],['Kontonummer','456 5445 5467'],['Regning nr.','35']].map(([a,b])=>`<div class="m-r"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`:'';
@@ -1136,7 +1136,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203140120';
+const BUILD='20261203140408';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
