@@ -359,7 +359,7 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
 <div id="vRes" class="wrap hide">
   <div class="top">
     <div class="mark"><a href="#" class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none">← Ny test</a>Resultater</div>
-    <div class="prow"><button class="btn sm" id="impBtn" type="button">Importér data</button><button class="btn sm" id="csvBtn" type="button">Kopiér data som CSV</button></div>
+    <div class="prow"><button class="btn sm" id="impBtn" type="button">Importér data</button><button class="btn sm" id="csvBtn" type="button">Kopiér data som CSV</button><button class="btn sm" id="wipeBtn" type="button">Slet alle data</button></div>
   </div>
   <textarea class="csv hide" id="csvTa" readonly aria-label="CSV-data"></textarea>
   <div class="box hide" id="impBox"><h2 class="h">Importér data fra en anden enhed</h2><p class="mut" style="font-size:14px">Vælg den fil, du delte fra telefonen, eller sæt den kopierede tekst ind.</p><div class="prow" style="margin:12px 0"><input type="file" id="impFile" accept=".json,application/json,text/plain"></div><textarea class="csv" id="impTa" aria-label="Indsæt data" style="height:110px"></textarea><div class="prow" style="margin-top:10px"><button class="btn pri sm" type="button" id="impGo">Importér</button><button class="btn sm" type="button" id="impX">Luk</button></div><p class="note" id="impMsg"></p></div>
@@ -1106,6 +1106,8 @@ $('#vRes').addEventListener('click',async e=>{
   if(b.dataset.tt){rs.t=b.dataset.tt;rs.s='start';renderRes()}
   else if(b.dataset.scr){rs.s=b.dataset.scr;renderRes()}
   else if(b.dataset.mode){rs.mode=b.dataset.mode;renderRes()}
+  else if(b.id==='wipeBtn'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tryk igen for at slette alt på denne enhed';setTimeout(()=>{b.dataset.ok='';b.textContent='Slet alle data'},4000);return}
+    b.dataset.ok='';b.textContent='Slet alle data';const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}confirmDel=null;renderRes();homeInfo()}
   else if(b.dataset.del){const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderRes();return}confirmDel=null;delete local[id];saveLocal();remote.delete(id);if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}renderRes();homeInfo()}
 });
 $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.value;renderRes()}if(e.target.id==='selO'){rs.o=e.target.value;renderRes()}});
@@ -1136,7 +1138,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203141529';
+const BUILD='20261203141751';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
