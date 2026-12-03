@@ -528,11 +528,11 @@ function mbInit(task){return{task:task||'t1',page:'home',sub:0,chat:{open:false,
 function mbApply(st,e){
   const t=+e.t||0;
   switch(e.ty){
-  case'o':if(e.tk)return mbInit(e.tk);return st;
+  case'o':if(e.tk){const n=mbInit(e.tk);n.chat.turns=st.chat.turns;return n}return st;
   case'r':return mbInit(st.task);
   case'nav':if(e.p==='product')st.seenP=1;if(e.p==='home'&&st.seenP&&(st.page==='shop'||st.page==='product'))st.shopH=true;if(st.page==='subs'&&(e.p==='home'||e.p==='back')&&mbLay(st)===4)st.done4=true;if(st.pend){st.expl=true;st.pend=0}if(st.pend2){st.done2=true;st.pend2=0}st.pend3=0;if(st.pend4){st.done4=true;st.pend4=0}if(e.p==='back'){st.page=st.hist.pop()||'home'}else{if(e.p==='home'||e.p==='bills'||e.p==='shop')st.hist=[];else if(st.page!==e.p)st.hist.push(st.page);st.page=e.p}if(e.sub!==undefined)st.sub=+e.sub;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
   case'a':{const kk=KINDS.includes(e.s)?e.s:kindOf(String(e.tx||''));if(kk==='regning')st.pend=1;if(kk==='betaling_ja'){st.auto=true;st.pend2=1}if(kk==='skift_ja'){st.sw=true;st.pend3=1}if(kk==='overblik')st.pend4=1}st.chat.open=true;st.chat.turns.push({q:e.nb?null:String(e.tx||''),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
-  case'chat':if(e.v!=='open'){if(st.pend){st.expl=true;st.pend=0}if(st.pend2||st.pend3||st.pend4){if(st.pend2)st.done2=true;if(st.pend4)st.done4=true;st.pend2=0;st.pend3=0;st.pend4=0;st.page='home';st.hist=[];st.sc.s=0}}if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false;st.chat.turns=[]}return st;
+  case'chat':if(e.v!=='open'){if(st.pend){st.expl=true;st.pend=0}if(st.pend2||st.pend3||st.pend4){if(st.pend2)st.done2=true;if(st.pend4)st.done4=true;st.pend2=0;st.pend3=0;st.pend4=0;st.page='home';st.hist=[];st.sc.s=0}}if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false}return st;
   case'tray':st.tray=e.v==='close'?null:{pl:+e.pl||0};if(e.v!=='close')st.lastPl=+e.pl||0;st.chat.open=false;st.sc.ts=0;return st;
   case'conf':if(e.v==='betaling')st.auto=true;if(e.v==='skift')st.sw=true;st.conf=e.v||null;if(e.v){st.tray=null;st.chat.open=false}return st;
   case's':st.sc.s=+e.y||0;return st;
@@ -665,7 +665,7 @@ function mbRender(e){
   if(cb){const opening=e&&(e.ty==='a'||e.ty==='chat'&&e.v==='open');
     if(opening){fr.querySelector('.mc-sheet').classList.add('m-in')}
     const ts=cb.querySelectorAll('.turn');sp(cb);
-    if(e&&e.ty==='a'&&ts.length){const t=ts[ts.length-1];requestAnimationFrame(()=>cb.scrollTo({top:Math.max(0,t.offsetTop-16),behavior:'smooth'}))}else cb.scrollTop=keepC}
+    if(e&&e.ty==='a'&&ts.length){const t=ts[ts.length-1];requestAnimationFrame(()=>cb.scrollTo({top:Math.max(0,t.offsetTop-16),behavior:'smooth'}))}else if(e&&e.ty==='chat'&&e.v==='open'){cb.scrollTop=cb.scrollHeight}else cb.scrollTop=keepC}
   if(e&&(e.ty==='tray'&&e.v!=='close'||e.ty==='conf'&&e.v)){const p=fr.querySelector('.m-sheetfull');if(p)p.classList.add('m-in')}
   fit();
 }
@@ -717,7 +717,7 @@ function mbWire(){
 }
 function mbStart(){
   mbTimers.forEach(clearTimeout);mbTimers=[];lastFH=null;
-  MS=mbInit(curTask);
+  MS=cur?mbFold(cur,Infinity):mbInit(curTask);if(MS.task!==curTask)MS=mbApply(MS,{ty:'o',tk:curTask});
   const w=$('#fwrap');w.innerHTML=mbHTML(MS,0,'')+'<div class="corner" aria-hidden="true"></div>';
   fr=w.querySelector('.frame');fr.dataset.pk=MS.page+'|'+mbLay(MS)+'|'+MS.sub;fit();mbWire();
 }
@@ -1138,7 +1138,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203131545';
+const BUILD='20261203132647';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
