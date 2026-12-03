@@ -548,7 +548,7 @@ function mbKey(st,T){
   if(st.conf)return'm:conf_'+st.conf;
   if(st.tray)return'm:tray';
   if(st.chat.open){const l=st.chat.turns[st.chat.turns.length-1];return'm:chat_'+(!l?'tom':T-l.at<l.th?'venter':l.k)}
-  return'm:'+st.page+(st.page==='home'||st.page==='bills'&&st.task==='t2'?'_'+mbGroup(st.task)+(st.page==='home'&&(st.task==='t1'&&st.expl||st.task==='t2'&&st.done2)?'x':''):'')+(st.page==='sub'||st.page==='usage'?'_'+st.sub:'');
+  return'm:'+st.page+(st.page==='home'||st.page==='bills'&&st.task==='t2'?'_'+mbGroup(st.task)+(st.page==='home'&&(st.task==='t1'||st.task==='t2')?(st.done2?'x':st.task==='t1'&&st.expl?'x':''):''):'')+(st.page==='sub'||st.page==='usage'?'_'+st.sub:'');
 }
 const MBL={'m:home_1':'Forside (opgave 1)','m:home_1x':'Forside (opgave 1, efter forklaring)','m:home_2x':'Forside (opgave 2, efter skift)','m:home_2':'Forside (opgave 2)','m:home_3':'Forside (opgave 3)','m:home_4':'Forside (opgave 4)','m:home_5':'Forside (opgave 5)','m:home_6':'Forside (opgave 6)','m:bills':'Regninger og betaling','m:bills_2':'Regninger og betaling (opgave 2)','m:sub_0':'Dit abonnement (25 GB)','m:sub_1':'Dit abonnement (50 GB)','m:usage_0':'Forbrug (25 GB)','m:usage_1':'Forbrug (50 GB)','m:subs':'Abonnementer','m:plans':'Skift abonnement','m:shop':'Shop: mobiltelefoner','m:product':'Shop: iPhone Duo','m:tray':'Bekræft skift (tray)','m:conf_betaling':'Bekræftelse: betaling','m:conf_skift':'Bekræftelse: abonnement','m:chat_tom':'AI Chat (tom)','m:chat_venter':'AI Chat: venter på svar'};
 const mbLabel=k=>MBL[k]||(k.startsWith('m:chat_')?'AI Chat: '+(SCREENS[k.slice(7)]||k.slice(7)).replace(/^Svar: /,''):k);
@@ -581,7 +581,7 @@ function mbAlerts(){
    mCard('Vi har blokeret 16 trusler for dig','Det var 412 i Oktober. De fleste var phishing forsøg på dit barns telefon.','Beskyt de sidste 4, gratis',mAct('ask',' data-q="Beskyt de sidste 4, gratis" data-k="beskyt" data-nb'),{extra:`<div style="margin-top:16px">${mbBar(.58)}</div><p class="vt" style="margin-top:8px">Beskyttet: 4 ud af 8 devices</p>`});
 }
 function mbHome(st){
-  const t=st.task==='t1'&&st.expl?'t2':st.task==='t2'&&st.done2?'t3':st.task;
+  const early=st.task==='t1'||st.task==='t2';const t=early&&st.done2?'t3':st.task==='t1'&&st.expl?'t2':st.task;
   let h=`<h1 class="m-hero"><span>Hej</span> Kristian</h1>`;
   const body={t1:()=>mbBill(false)+mbTwo()+mbAuto(),t2:()=>mbAuto()+mbTwo(),t3:()=>mbDataBig()+mbNet(1),t4:()=>mbOffer()+mbNet(1),t5:()=>mbNet(1)+mbOffer()+mbNotif(),t6:()=>mbAlerts()}[t]||(()=>'');
   return h+body()+mbSubsSec();
@@ -1130,7 +1130,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203115700';
+const BUILD='20261203115920';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
