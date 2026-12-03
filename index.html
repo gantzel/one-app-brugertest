@@ -262,7 +262,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .frame.mb .m-pc0 .ws-pg{width:393px}
 
 .frame .m-hero{white-space:nowrap}
-.frame.mb.kb .m-tabs{display:none}.frame.mb.kb .m-comp{padding-bottom:8px}.m-netw{display:flex;align-items:center;justify-content:space-between;gap:16px}.m-netw .m-link{margin-top:0;flex:none}
+.frame.mb.kb .m-tabs{display:none}.frame.kb .dock .chips{display:none}.frame.mb.kb .m-comp{padding-bottom:8px}.m-netw{display:flex;align-items:center;justify-content:space-between;gap:16px}.m-netw .m-link{margin-top:0;flex:none}
 .m-amt2{font-size:48px}.m-amt2 small{font-size:20px;color:rgba(0,0,0,.8);letter-spacing:0;margin-left:4px}
 .m-sur[data-ma]{cursor:pointer}
 .m-sn{font-size:14px;line-height:1.15;font-weight:400}.m-sn b{font-weight:500}
@@ -729,7 +729,7 @@ function mbGeo(r,k){
 }
 
 document.addEventListener('pointerdown',e=>{if(view!=='test')return;const k=document.querySelector('#fwrap .corner');if(!k)return;const r=k.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;const n=Date.now();taps=taps.filter(x=>n-x<1000);taps.push(n);if(taps.length>=3){taps=[];setTimeout(openPanel,0)}},true);
-document.addEventListener('focusin',()=>{if(fr&&fr.classList.contains('mb'))fit()});document.addEventListener('focusout',()=>setTimeout(()=>{if(fr&&fr.classList.contains('mb'))fit()},50));
+document.addEventListener('focusin',()=>{if(fr&&view==='test')fit()});document.addEventListener('focusout',()=>setTimeout(()=>{if(fr&&view==='test')fit()},50));
 /* ---------- storage ---------- */
 let db=null,dbState='wait',remote=new Map(),local={};
 try{local=JSON.parse(localStorage.getItem('oa-bt-v1')||'{}')||{}}catch(e){local={}}
@@ -831,14 +831,13 @@ function startProto(){
 const vh=()=>Math.round((window.visualViewport&&visualViewport.height)||innerHeight);
 const isPhone=()=>Math.min(innerWidth,screen.width||innerWidth)<600||matchMedia('(pointer:coarse) and (max-width:900px)').matches;
 let lastFH=null;function logH(h){if(cur&&h!==lastFH){lastFH=h;log({ty:'v',h})}}
-function fit(){if(!fr)return;const w=$('#fwrap'),st=$('#vTest'),sc=fr.querySelector('.scroll');
+function fit(){if(!fr)return;{const ae=document.activeElement;fr.classList.toggle('kb',!!(ae&&ae.tagName==='INPUT'&&fr.contains(ae)))}const w=$('#fwrap'),st=$('#vTest'),sc=fr.querySelector('.scroll');
   const atEnd=sc&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-6;
   if(isPhone()){const vv=window.visualViewport,vH=Math.round(vv?vv.height:innerHeight),top=vv?Math.max(0,vv.offsetTop):0,vw=vv?vv.width:innerWidth,k=vw/W,fh=Math.round(vH/k);
     st.style.top=top+'px';st.style.height=vH+'px';st.style.bottom='auto';
     fr.style.height=fh+'px';logH(fh);fr.classList.add('full');st.classList.add('full');w.style.width=vw+'px';w.style.height=vH+'px';fr.style.transform=`scale(${k})`}
   else{st.style.top='';st.style.height='';st.style.bottom='';const k=Math.min(innerWidth/W,vh()/H,1.3);fr.style.height=H+'px';logH(H);fr.classList.remove('full');st.classList.remove('full');w.style.width=W*k+'px';w.style.height=H*k+'px';fr.style.transform=`scale(${k})`}
   if(sc){setSpacer(fr);if(atEnd)sc.scrollTop=sc.scrollHeight}
-  if(fr.classList.contains('mb')){const ae=document.activeElement;fr.classList.toggle('kb',!!(ae&&ae.tagName==='INPUT'&&fr.contains(ae)))}
   mbPad(fr)}
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 document.addEventListener('focusin',e=>{if(fr&&e.target.closest&&e.target.closest('.frame')){[60,250,500].forEach(t=>setTimeout(fit,t))}});
@@ -1137,7 +1136,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203133048';
+const BUILD='20261203133515';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
