@@ -80,7 +80,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .stage.full{background:#fff;place-items:start}
 .frame.full{border-radius:0;box-shadow:none}
 .frame.full .dock{padding-bottom:max(12px,env(safe-area-inset-bottom))}
-.corner{position:absolute;left:0;top:0;width:60px;height:60px;z-index:30}
+.corner{position:absolute;left:0;top:0;width:60px;height:60px;z-index:30;pointer-events:none}
 .frame.full~.corner,.stage.full .corner{top:env(safe-area-inset-top);width:72px;height:72px}
 .toast{pointer-events:none;position:absolute;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.84);color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;z-index:40;max-width:340px;text-align:center;transition:opacity .4s}
 .panel{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
@@ -260,6 +260,29 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .frame.static .m-in{animation:none}
 .frame.mb.long{height:auto}.frame.mb.long .m-pc{padding-bottom:24px}.frame.mb.long .m-pc0{padding-bottom:0}.frame.mb.long .mscroll{position:relative;inset:auto;overflow:visible}.frame.mb.long .mdock{position:relative}
 .frame.mb .m-pc0 .ws-pg{width:393px}
+
+.frame .m-hero{white-space:nowrap}
+.m-full1{min-height:0}
+.m-amt2{font-size:48px}.m-amt2 small{font-size:20px;color:rgba(0,0,0,.8);letter-spacing:0;margin-left:4px}
+.m-sur[data-ma]{cursor:pointer}
+.m-sn{font-size:14px;line-height:1.15;font-weight:400}.m-sn b{font-weight:500}
+.frame.mb .m-pc>.alertb{margin-top:40px}.frame.mb .alertb+.vcard{margin-top:24px}
+.m-sec2{margin-top:24px}.frame.mb .m-pc>.m-sec2{margin-top:24px}
+.m-h16{font-weight:500;font-size:16px;line-height:18px}
+.m-info{margin-top:16px;padding:20px}.m-ir{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0;border-top:1px solid rgba(34,31,14,.23)}.m-ir:first-child{border-top:0;padding-top:0}.m-ir:last-child{padding-bottom:0}
+.m-il{font-weight:500;font-size:14px;line-height:15px;color:rgba(0,0,0,.56)}.m-iv{font-weight:500;font-size:16px;line-height:18px;margin-top:4px;color:rgba(0,0,0,.8)}
+.m-ed{font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px;flex:none}
+.m-pad40{padding-top:40px}.m-pad40>*+*{margin-top:40px}
+.m-cream{background:rgba(240,235,220,.6);border-radius:16px;padding:20px}.m-pad40 .m-h16+.m-cream,.m-pad40 .m-h16+.m-list{margin-top:16px}
+.m-mrow{display:flex;gap:24px;align-items:flex-start}.m-mrow .m-iv{margin-top:0}
+.m-list{background:rgba(240,235,220,.6);border-radius:16px;padding:0 20px}
+.m-li{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-top:1px solid rgba(34,31,14,.23);padding:20px 0;font:500 16px/18px YouNik,Arial,sans-serif;color:rgba(0,0,0,.8);text-align:left;cursor:pointer}.m-li:first-child{border-top:0}
+.m-tabsg{display:flex;gap:8px}.m-tabsg span{height:28px;min-width:60px;padding:0 14px;border-radius:24px;background:rgba(70,55,0,.1);display:grid;place-items:center;font-weight:500;font-size:14px}.m-tabsg span.on{background:#323232;color:rgba(255,255,255,.87)}
+.m-pad40 .vcard{margin-top:40px}
+.m-h26{font-weight:400;font-size:26px;line-height:27px}.m-lead2{font-size:16px;line-height:18px;color:rgba(0,0,0,.56);margin-top:16px}
+.m-velg{width:100%;margin-top:16px}
+.m-subc .sdiv{margin:20px 0 16px}
+.frame.mb .m-pad>.vcard{margin-top:16px}
 .frame.static{pointer-events:none;box-shadow:0 0 0 1px var(--line)}
 .frame.static *{animation:none!important}
 
@@ -425,7 +448,7 @@ function answerHTML(t,anim,last){
   case'skift':return wrap(`<p data-t="Svartekst" data-dead>Du er i gang med at skifte dit mobilabonnement fra 25 GB Mobil til ${P.name}. Vil du skifte til ${P.name}?</p>`+btns([['Skift abonnement','skift_ja',t.pl],['Nej tak','skift_nej',t.pl]],last));
   case'skift_ja':return wrap(`<p data-t="Svartekst" data-dead><b>Dit skifte til ${P.name} er bekræftet.</b><br>Dit nye abonnement træder i kraft den 1. januar 2027 og koster ${P.price} kr./md. Du modtager din første regning den 1. februar 2027.</p>`);
   case'skift_nej':return wrap(`<p data-t="Svartekst" data-dead>Helt i orden. Du beholder dit nuværende abonnement, 25 GB Mobil.</p>`);
-  case'overblik':return wrap(`<p data-t="Svartekst" data-dead>Du har følgende abonnementer hos YouSee:</p><div class="surf" data-t="Abonnement: 34 21 12 23" data-dead><p class="sl">Mobil</p><p class="sv">34 21 12 23</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">50 GB Mobil</p><div class="sdiv"></div><p class="sn"><b>Bemærk:</b> Dette abonnement skifter til Fri Data Mobil den 1. januar 2027</p></div><div class="surf" data-t="Abonnement: 87 45 12 17" data-dead><p class="sl">Mobil</p><p class="sv">87 45 12 17</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">50 GB Mobil</p></div>`+
+  case'overblik':return wrap(`<p data-t="Svartekst" data-dead>Du har følgende abonnementer hos YouSee:</p><div class="surf" data-t="Abonnement: 34 21 12 23" data-dead><p class="sl">Mobil</p><p class="sv">34 21 12 23</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">${ANS_MB?'25':'50'} GB Mobil</p><div class="sdiv"></div><p class="sn"><b>Bemærk:</b> Dette abonnement skifter til Fri Data Mobil den 1. januar 2027</p></div><div class="surf" data-t="Abonnement: 87 45 12 17" data-dead><p class="sl">Mobil</p><p class="sv">87 45 12 17</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">50 GB Mobil</p></div>`+
       vcard('Vi har et godt tilbud til dig','Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.','Se tilbud','tilbud',{mt:16}).replace('class="vcard"','class="vcard" style="margin-top:16px"'));
   case'tilbud':return wrap(`<p data-t="Svartekst" data-dead>Øjeblik.. Vi sender dig til YouSees online webshop, hvor du kan læse mere om vores tilbud på iPhone Duo til dig....</p>`);
   case'kob':return wrap(ANS_MB?`<p data-t="Svartekst" data-dead>Øjeblik.. Vi sender dig til YouSees webshop, hvor du kan se vores mobiltelefoner.</p>`:`<p data-t="Svartekst" data-dead>Åbner siden på yousee.dk med iPhone Duo...</p>`);
@@ -492,23 +515,25 @@ const MBI={
  chatF:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M8.66667 21C11.0444 21 12 19.6173 12 17.6H15.3333C18.6667 17.6 22 15.3333 22 10.8C22 6.26667 19.2222 4 15.3333 4H8.66667C5.33333 4 2 6.26667 2 10.8C2 15.3333 5.24444 17.6 8.66667 17.6" fill="currentColor"/></svg>',
  chat:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M10.5 16.1H15.3333C16.6723 16.1 17.9665 15.6434 18.9091 14.7887C19.8264 13.9571 20.5 12.6699 20.5 10.8C20.5 8.84688 19.91 7.57296 19.0862 6.78208C18.251 5.98027 16.9929 5.5 15.3333 5.5H8.66667C7.32774 5.5 6.0335 5.95659 5.09087 6.81125C4.1736 7.6429 3.5 8.93011 3.5 10.8C3.5 12.6828 4.16056 13.9682 5.06246 14.7932C5.98765 15.6396 7.27666 16.1 8.66667 16.1V17.6C5.24444 17.6 2 15.3333 2 10.8C2 6.26667 5.33333 4 8.66667 4H15.3333C19.2222 4 22 6.26667 22 10.8C22 15.3333 18.6667 17.6 15.3333 17.6H12C12 19.6173 11.0444 21 8.66667 21V19.5C9.56128 19.5 9.93422 19.2491 10.1083 19.0551C10.3091 18.8311 10.5 18.3974 10.5 17.6V16.1Z" fill-rule="evenodd" fill="currentColor"/></svg>',
  prof:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M10 16.9H14C14.4902 16.9 14.6563 16.901 14.7854 16.9102C16.7695 17.0521 18.3479 18.6305 18.4898 20.6146C18.4959 20.6996 18.4984 20.8007 18.4994 21H19.9995C19.9984 20.7824 19.9952 20.6371 19.986 20.5076C19.7909 17.7794 17.6206 15.6091 14.8924 15.414C14.6964 15.4 14.4643 15.4 14 15.4H10C9.53571 15.4 9.30357 15.4 9.10764 15.414C6.37941 15.6091 4.20914 17.7794 4.01402 20.5076C4.00476 20.6371 4.00161 20.7824 4.00055 21H5.50063C5.50162 20.8007 5.50411 20.6996 5.51019 20.6146C5.6521 18.6305 7.23048 17.0521 9.21465 16.9102C9.34367 16.901 9.50978 16.9 10 16.9Z" fill-rule="evenodd" fill="currentColor"/><path d="M12 11C13.7949 11 15.25 9.54493 15.25 7.75C15.25 5.95507 13.7949 4.5 12 4.5C10.2051 4.5 8.75 5.95507 8.75 7.75C8.75 9.54493 10.2051 11 12 11ZM12 12.5C14.6234 12.5 16.75 10.3734 16.75 7.75C16.75 5.12665 14.6234 3 12 3C9.37665 3 7.25 5.12665 7.25 7.75C7.25 10.3734 9.37665 12.5 12 12.5Z" fill-rule="evenodd" fill="currentColor"/></svg>',
+ mob:'<svg width="32" height="32" viewBox="0 0 32 32"><path transform="translate(8 1.6)" fill-rule="evenodd" fill="rgba(0,0,0,.8)" d="M0 1.44S2.29 0 8 0s8 1.44 8 1.44v25.92S13.71 28.8 8 28.8 0 27.36 0 27.36zM2.4 25.74c1.06.33 2.95.66 5.6.66s4.54-.33 5.6-.66V3.06C12.54 2.73 10.65 2.4 8 2.4s-4.54.33-5.6.66zM4.8 22v-2.4h6.4V22z"/></svg>',
+ arr:'<svg width="24" height="24" viewBox="0 0 24 24"><path transform="translate(3.79 5.29)" fill="rgba(0,0,0,.8)" d="M9.71 0 8.29 1.41l4.3 4.3H0v2h12.59l-4.3 4.29 1.42 1.41 6.7-6.7z"/></svg>',
  back:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M10.4999 5.29289L11.9141 6.70711L7.62125 11H20.207V13H7.62124L11.9141 17.2929L10.4999 18.7071L3.79282 12L10.4999 5.29289Z" fill="rgba(0,0,0,.8)"/></svg>',
  min:'<svg width="36" height="36" viewBox="0 0 36 36"><rect x="10.5" y="22.5" width="15" height="1.5" fill="rgba(0,0,0,.8)"/></svg>',
  x:'<svg width="36" height="36" viewBox="0 0 36 36"><path d="M25 23.5112L19.4732 17.9991L24.9871 12.4722L23.5112 11L17.9991 16.5268L12.4722 11.0129L11 12.4888L16.5268 18.0028L11.0129 23.5296L12.4888 25L18.0028 19.4732L23.5296 24.9871L25 23.5112Z" fill="rgba(0,0,0,.8)"/></svg>',
  check:'<svg width="32" height="32" viewBox="0 0 32 32"><path d="M27.069 8.79683L14.2454 26.0012L6.41528 18.5669L8.25139 16.6331L13.9028 21.9988L24.931 7.20317L27.069 8.79683Z" fill-rule="evenodd" fill="rgba(0,0,0,.8)"/></svg>'};
 const MB_CUR={name:'25 GB Mobil',price:179,gb:'25'};
 let ANS_MB=false;
-function mbInit(task){return{task:task||'t1',page:'home',chat:{open:false,turns:[]},tray:null,conf:null,sc:{}}}
+function mbInit(task){return{task:task||'t1',page:'home',sub:0,chat:{open:false,turns:[]},tray:null,conf:null,sc:{},auto:false,sw:false,hist:[]}}
 function mbApply(st,e){
   const t=+e.t||0;
   switch(e.ty){
   case'o':if(e.tk)return mbInit(e.tk);return st;
   case'r':return mbInit(st.task);
-  case'nav':st.page=e.p;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
-  case'a':st.chat.open=true;st.chat.turns.push({q:e.nb?null:disp(String(e.tx||'')),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
+  case'nav':if(e.p==='back'){st.page=st.hist.pop()||'home'}else{if(e.p==='home'||e.p==='bills'||e.p==='shop')st.hist=[];else if(st.page!==e.p)st.hist.push(st.page);st.page=e.p}if(e.sub!==undefined)st.sub=+e.sub;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
+  case'a':st.chat.open=true;st.chat.turns.push({q:e.nb?null:String(e.tx||''),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
   case'chat':if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false;st.chat.turns=[]}return st;
   case'tray':st.tray=e.v==='close'?null:{pl:+e.pl||0};if(e.v!=='close')st.lastPl=+e.pl||0;st.chat.open=false;st.sc.ts=0;return st;
-  case'conf':st.conf=e.v||null;if(e.v){st.tray=null;st.chat.open=false}return st;
+  case'conf':if(e.v==='betaling')st.auto=true;if(e.v==='skift')st.sw=true;st.conf=e.v||null;if(e.v){st.tray=null;st.chat.open=false}return st;
   case's':st.sc.s=+e.y||0;return st;
   case'cs':st.sc.cs=+e.y||0;return st;
   case'ts':st.sc.ts=+e.y||0;return st;
@@ -517,47 +542,68 @@ function mbApply(st,e){
   }
 }
 function mbFold(sess,T){let st=mbInit('t1');for(const e of sess.ev){if(!e||(+e.t||0)>T)break;st=mbApply(st,e)}return st}
-const mbGroup=t=>({t1:'a',t2:'a',t3:'b',t4:'b',t5:'c',t6:'d'})[t]||'a';
+const mbGroup=t=>String(t||'t1').slice(1);
 function mbKey(st,T){
   if(st.conf)return'm:conf_'+st.conf;
   if(st.tray)return'm:tray';
   if(st.chat.open){const l=st.chat.turns[st.chat.turns.length-1];return'm:chat_'+(!l?'tom':T-l.at<l.th?'venter':l.k)}
-  return'm:'+st.page+(st.page==='home'?'_'+mbGroup(st.task):'');
+  return'm:'+st.page+(st.page==='home'||st.page==='bills'&&st.task==='t2'?'_'+mbGroup(st.task):'')+(st.page==='sub'||st.page==='usage'?'_'+st.sub:'');
 }
-const MBL={'m:home_a':'Forside (regning og betaling)','m:home_b':'Forside (dataforbrug)','m:home_c':'Forside (tilbud)','m:home_d':'Forside (alert og kort)','m:bills':'Regninger og betaling','m:subs':'Abonnementer','m:plans':'Skift abonnement','m:shop':'Shop: mobiltelefoner','m:product':'Shop: iPhone Duo','m:tray':'Bekræft skift (tray)','m:conf_betaling':'Bekræftelse: betaling','m:conf_skift':'Bekræftelse: abonnement','m:chat_tom':'AI Chat (tom)','m:chat_venter':'AI Chat: venter på svar'};
+const MBL={'m:home_1':'Forside (opgave 1)','m:home_2':'Forside (opgave 2)','m:home_3':'Forside (opgave 3)','m:home_4':'Forside (opgave 4)','m:home_5':'Forside (opgave 5)','m:home_6':'Forside (opgave 6)','m:bills':'Regninger og betaling','m:bills_2':'Regninger og betaling (opgave 2)','m:sub_0':'Dit abonnement (25 GB)','m:sub_1':'Dit abonnement (50 GB)','m:usage_0':'Forbrug (25 GB)','m:usage_1':'Forbrug (50 GB)','m:subs':'Abonnementer','m:plans':'Skift abonnement','m:shop':'Shop: mobiltelefoner','m:product':'Shop: iPhone Duo','m:tray':'Bekræft skift (tray)','m:conf_betaling':'Bekræftelse: betaling','m:conf_skift':'Bekræftelse: abonnement','m:chat_tom':'AI Chat (tom)','m:chat_venter':'AI Chat: venter på svar'};
 const mbLabel=k=>MBL[k]||(k.startsWith('m:chat_')?'AI Chat: '+(SCREENS[k.slice(7)]||k.slice(7)).replace(/^Svar: /,''):k);
 const scrLabel=k=>k&&k.startsWith('m:')?mbLabel(k):(SCREENS[k]||k);
 /* ---- markup ---- */
 const mBtn=(l,attrs,cls='')=>`<button type="button" class="m-btn ${cls}" ${attrs} data-t="Knap: ${esc(l)}">${l}</button>`;
 const mAct=(a,extra='')=>`data-ma="${a}"${extra}`;
-function mbBill(full){
-  const rows=full?`<div class="m-rows">${[['Betalingsdato','Dec. 2026'],['Kontonummer','456 5445 5467'],['Regning nr.','35']].map(([a,b])=>`<div class="m-r"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`:'';
-  return `<div class="m-sur" data-t="Modul: Næste regning" data-dead><div class="m-top"><p class="m-l">Næste regning</p><span class="m-badge" style="background:#fad48e">Ikke betalt</span></div><p class="m-amt">532,90 kr.</p><p class="m-note">Regningen er lavere end de seneste<br>3 måneder.</p>${rows}<div class="m-btns"><button type="button" class="m-btn dark" data-t="Knap: Betal nu" data-dead>Betal nu</button>${mBtn('Forklar regning',mAct('ask',' data-q="Forklar regning" data-k="regning"'))}</div></div>`;
+const SUBS=[{nr:'34 21 12 23',name:'25 GB Mobil',used:25,of:25,price:179},{nr:'87 45 12 17',name:'50 GB Mobil',used:5,of:50,price:199}];
+const mbBar=(p,red)=>`<div class="bar"><i style="width:${Math.max(4,Math.round(p*100))}%;${red?'background:#ff786e':''}"></i></div>`;
+function mbBill(full,cls){
+  const rows=full?`<div class="m-rows">${[['Betalingsdato','1. Dec. 2026'],['Kontonummer','456 5445 5467'],['Regning nr.','35']].map(([a,b])=>`<div class="m-r"><span>${a}</span><span>${b}</span></div>`).join('')}</div>`:'';
+  return `<div class="m-sur ${cls||''}" data-t="Modul: Næste regning" data-dead><div class="m-top"><p class="m-l">Næste regning</p><span class="m-badge" style="background:#fad48e">Ikke betalt</span></div><p class="m-amt">532,90 kr.</p><p class="m-note">Regningen er lavere end de seneste<br>3 måneder.</p>${rows}<div class="m-btns"><button type="button" class="m-btn dark" data-t="Knap: Betal nu" data-dead>Betal nu</button>${mBtn('Forklar regning',mAct('ask',' data-q="Forklar regning" data-k="regning"'))}</div></div>`;
 }
 function mbOld(amt,date,nr){return `<div class="m-sur" data-t="Modul: Regning ${date}" data-dead><div class="m-top"><p class="m-l">Regning</p><span class="m-badge" style="background:#63e65f">Betalt</span></div><p class="m-amt">${amt}</p><div class="m-rows" style="margin-top:24px">${[['Betalingsdato',date],['Kontonummer','456 5445 5467'],['Regning nr.',nr]].map(([a,b])=>`<div class="m-r"><span>${a}</span><span>${b}</span></div>`).join('')}</div><div class="m-btns"><button type="button" class="m-btn" data-t="Knap: Vis regning" data-dead>Vis regning</button></div></div>`}
-function mbValue(g){
-  const card=(title,body,btn,act)=>`<div class="vcard m-v" data-t="Kort: ${esc(title)}" data-dead><span class="vic">${SPARK}</span><div style="min-width:0;flex:1"><p class="vt">${title}</p><p class="vb">${body}</p><div style="margin-top:16px">${mBtn(btn,act,'sm')}</div></div></div>`;
-  if(g==='a')return card('95 % bruger automatisk betaling','Du betaler manuelt – og i juni betalte du for sent, hvilket kostede dig et rykkergebyr.','Læs mere',mAct('ask',' data-q="Læs mere" data-k="betaling"'));
-  if(g==='b')return card('Hver måned bruger du 25 GB data på dit mobilabonnement.','Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.','Se forslag til abonnement',mAct('nav',' data-p="plans"'));
-  if(g==='c')return card('Vi har et godt tilbud til dig','Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.','Se tilbud',mAct('nav',' data-p="product"'));
-  return'';
+const mCard=(title,body,btn,act,o={})=>`<div class="vcard m-v" data-t="Kort: ${esc(title)}" data-dead><span class="vic"${o.ic?` style="background:${o.ic}"`:''}>${SPARK}</span><div style="min-width:0;flex:1"><p class="vt">${title}</p><p class="vb">${body}</p>${o.extra||''}<div style="margin-top:16px">${mBtn(btn,act,'sm')}</div></div></div>`;
+const mbAuto=()=>mCard('95 % bruger automatisk betaling','Du betaler manuelt – og i juni betalte du for sent, hvilket kostede dig et rykkergebyr.','Læs mere',mAct('ask',' data-q="Læs mere" data-k="betaling"'));
+const mbOffer=()=>mCard('Vi har et godt tilbud til dig','Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.','Se tilbud',mAct('nav',' data-p="product"'));
+const mbNotif=()=>mCard('Notifikationer er slået fra','Derfor så du først her til morgen, at vi havde løst fejlen i løbet af natten. Vi sender i gennemsnit 3 beskeder om måneden, og kun når det er relevant.','Slå notifikationer til',mAct('ask',' data-q="Slå notifikationer til" data-k="notif" data-nb'));
+const mbData=()=>`<div class="m-sur m-sm" ${mAct('nav',' data-p="usage" data-sub="0"')} data-t="Modul: Data"><p class="m-l">Data</p><p class="m-big">0 <small>GB tilbage</small></p><div class="bar" style="margin-top:12px"><i style="width:100%;background:#ff786e"></i></div></div>`;
+const mbNet=(full)=>`<div class="m-sur m-sm${full?' m-full1':''}" data-t="Modul: Netværk" data-dead><p class="m-l"><i class="m-dot"></i>Netværk</p><p class="m-big">Alt kører</p><p class="m-link" data-t="Link: Tjek forbindelse" data-dead>Tjek forbindelse</p></div>`;
+const mbTwo=()=>`<div class="m-two">${mbData()}${mbNet()}</div>`;
+const mbDataBig=()=>`<div class="m-sur" ${mAct('nav',' data-p="usage" data-sub="0"')} data-t="Modul: Data"><p class="m-l">Data</p><p class="m-amt m-amt2">0 <small>GB tilbage</small></p><div class="bar" style="margin-top:24px"><i style="width:100%;background:#ff786e"></i></div><p class="m-note">Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.</p><div class="m-btns">${mBtn('Se forslag til abonnement',mAct('nav',' data-p="plans"'))}</div></div>`;
+const mbNote=()=>`<div class="sdiv"></div><p class="m-sn"><b>Bemærk:</b> Dette abonnement skifter til Fri Data Mobil den 1. Januar 2027</p>`;
+const mbSwitched=st=>st.sw||['t4','t5','t6'].includes(st.task);
+const mbSubCard=(i,w,note)=>{const S=SUBS[i];return `<div class="m-sur m-subc" style="${w?`width:${w}px;flex:none`:''}" ${mAct('nav',` data-p="sub" data-sub="${i}"`)} data-t="Abonnementskort: ${S.nr}"><p class="sl">Mobil</p><p class="sv">${S.nr}</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">${S.name}</p><div style="margin-top:20px">${mbBar(S.used/S.of,S.used>=S.of)}</div><p class="sl" style="margin-top:12px;color:rgba(0,0,0,.8)">${S.used} GB brugt af ${S.of} GB</p>${note?mbNote():''}</div>`};
+const mbSubsSec=()=>`<div class="m-sec"><p>Abonnementer</p><button type="button" class="m-lk" ${mAct('nav',' data-p="subs"')} data-t="Link: Se alle">Se alle</button></div><div class="m-car">${mbSubCard(0,296)}${mbSubCard(1,296)}</div>`;
+function mbAlerts(){
+  return `<div class="alertb" data-t="Alert: Tekniske problemer i Mit YouSee" data-dead><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10.25" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.5"/><path d="M12 6.5v7" stroke="rgba(0,0,0,.8)" stroke-width="1.8"/><circle cx="12" cy="16.6" r="1.3" fill="rgba(0,0,0,.8)"/></svg><div><p class="al-t">Tekniske problemer i Mit YouSee</p><p class="al-b">Vi oplever desværre problemer med appen på grund af ekstra høj aktivitet i forbindelse med Black November.</p></div></div>`+
+   mCard('Dine børn spillede i 7 timer i går','Primært mellem kl. 20.00 og 23.00. Det er 2 timer mere end på en typisk hverdag for jer, og det falder sammen med det tidspunkt, hvor belastningen på netværket er størst.','Indstil tidsbegrænsning',mAct('ask',' data-q="Indstil tidsbegrænsning" data-k="skaermtid" data-nb'))+mbNotif()+
+   mCard('Vi har blokeret 16 trusler for dig','Det var 412 i Oktober. De fleste var phishing forsøg på dit barns telefon.','Beskyt de sidste 4, gratis',mAct('ask',' data-q="Beskyt de sidste 4, gratis" data-k="beskyt" data-nb'),{extra:`<div style="margin-top:16px">${mbBar(.58)}</div><p class="vt" style="margin-top:8px">Beskyttet: 4 ud af 8 devices</p>`});
 }
-const mbSubCard=(w)=>`<div class="m-sur m-subc" style="${w?`width:${w}px;flex:none`:''}" data-t="Modul: Abonnement 34 21 12 23" data-dead><p class="sl">Mobil</p><p class="sv">34 21 12 23</p><p class="sl" style="margin-top:20px">Abonnement</p><p class="sv">YouSee Mobil 40</p><div class="bar" style="margin-top:20px"><i style="width:12%"></i></div><p class="sl" style="margin-top:8px;color:rgba(0,0,0,.8)">5 GB brugt af 40 GB</p></div>`;
 function mbHome(st){
-  const g=mbGroup(st.task);
-  let h=`<h1 class="m-hero"><span>Godmorgen</span><br>Kristian</h1>`;
-  if(g==='d')return h+alertCards();
-  h+=mbBill(false);
-  h+=`<div class="m-two"><div class="m-sur m-sm" data-t="Modul: Data" data-dead><p class="m-l">Data</p><p class="m-big">0 <small>GB tilbage</small></p><div class="bar" style="margin-top:12px"><i style="width:100%;background:#ff786e"></i></div></div><div class="m-sur m-sm" data-t="Modul: Netværk" data-dead><p class="m-l"><i class="m-dot"></i>Netværk</p><p class="m-big">Alt kører</p><p class="m-link" data-t="Link: Tjek forbindelse" data-dead>Tjek forbindelse</p></div></div>`;
-  h+=mbValue(g);
-  h+=`<div class="m-sec"><p>Abonnementer</p><button type="button" class="m-lk" ${mAct('nav',' data-p="subs"')} data-t="Link: Se alle">Se alle</button></div><div class="m-car">${mbSubCard(296)}${mbSubCard(296)}</div>`;
-  return h;
+  const t=st.task;
+  let h=`<h1 class="m-hero"><span>Hej</span> Kristian</h1>`;
+  const body={t1:()=>mbBill(false)+mbTwo()+mbAuto(),t2:()=>mbAuto()+mbTwo(),t3:()=>mbDataBig()+mbNet(1),t4:()=>mbOffer()+mbNet(1),t5:()=>mbNet(1)+mbOffer()+mbNotif(),t6:()=>mbAlerts()}[t]||(()=>'');
+  return h+body()+mbSubsSec();
 }
-function mbBills(){return `<h1 class="m-title">Regninger og betaling</h1>${mbBill(true)}${mbOld('633,13 kr.','1. Nov. 2026','34')}${mbOld('633,13 kr.','1. Okt. 2026','33')}${mbValue('a')}`}
-const mbNav=(title)=>`<div class="m-nav"><button type="button" class="m-back" ${mAct('nav',' data-p="home"')} data-t="Tilbage" aria-label="Tilbage">${MBI.back}</button><p>${title}</p></div>`;
-function mbSubs(){return mbNav('Abonnementer')+`<div class="m-pad">${mbSubCard(0)}${mbSubCard(0)}<div class="vcard m-v" style="margin-top:16px" data-t="Kort: Vi har et godt tilbud til dig" data-dead><span class="vic">${SPARK}</span><div style="min-width:0;flex:1"><p class="vt">Vi har et godt tilbud til dig</p><p class="vb">Få den nye iPhone Duo til kun 16.500 kr. og behold alle fordelene i dit abonnement.</p><div style="margin-top:16px">${mBtn('Se tilbud',mAct('nav',' data-p="product"'),'sm')}</div></div></div></div>`}
+const mbInfo=st=>`<div class="m-sec2"><p class="m-h16">YouSee-kontoinformationer</p><div class="m-sur m-info" data-t="Modul: YouSee-kontoinformationer" data-dead>${[['Betalingsmetode',st.auto?'Automatisk betaling':'Manuel betaling',1],['Betalingsinterval','Kvartalvis',1],['Levering','Mit YouSee',1],['Betaler','Hens Henrik Olesen',0],['Alias','Elvira-Sofies Sommerhus',1],['Betalingsadresse','Ingrid Marievej 22, 1th<br>2500 Valby',1]].map(([l,v,e])=>`<div class="m-ir"><div><p class="m-il">${l}</p><p class="m-iv">${v}</p></div>${e?`<span class="m-ed" data-t="Link: Redigér (${l})" data-dead>Redigér</span>`:''}</div>`).join('')}</div></div>`;
+function mbBills(st){
+  if(st.task==='t2')return `<h1 class="m-title">Regninger og betaling</h1>${mbAuto()}${mbBill(false)}${mbOld('633,13 kr.','1. Nov. 2026','34')}${mbInfo(st)}`;
+  return `<h1 class="m-title">Regninger og betaling</h1>${mbBill(true)}${mbOld('633,13 kr.','1. Nov. 2026','34')}${mbAuto()}`;
+}
+const mbNav=(title)=>`<div class="m-nav"><button type="button" class="m-back" ${mAct('nav',' data-p="back"')} data-t="Tilbage" aria-label="Tilbage">${MBI.back}</button><p>${title}</p></div>`;
+function mbSubs(st){return mbNav('Abonnementer')+`<div class="m-pad">${mbSubCard(0,0,mbSwitched(st))}${mbSubCard(1,0)}${mbOffer()}</div>`}
+const mbList=(rows)=>`<div class="m-list">${rows.map(([l,a])=>`<button type="button" class="m-li" ${a||'data-dead'} data-t="Række: ${esc(l)}"><span>${l}</span>${MBI.arr}</button>`).join('')}</div>`;
+function mbSub(st){const S=SUBS[st.sub]||SUBS[0];const n=S.name.replace(/^(\d+) GB Mobil$/,'Mobil $1 GB');
+  return mbNav('Dit abonnement','home')+`<div class="m-pad m-pad40"><div><p class="m-h16">Mobilabonnement</p><div class="m-cream" data-t="Modul: Mobilabonnement" data-dead><div class="m-mrow">${MBI.mob}<div><p class="m-iv">${n}</p><p class="m-il" style="margin:4px 0 0">${S.nr}</p></div></div><div class="sdiv"></div><p class="m-il">• Abonnement ${S.price} kr./md.</p></div></div>
+  <div><p class="m-h16">Forbrug</p>${mbList([['Forbrug i August',mAct('nav',` data-p="usage" data-sub="${st.sub}"`)],['Forbrugsspecifikationer']])}</div>
+  <div><p class="m-h16">Administrer dit abonnement</p>${mbList([['Indstillinger'],['Simkort'],['Tilkøb'],['Abonnementsperiode'],['Skift abonnement',mAct('nav',' data-p="plans"')],['Bruger og ejer']])}</div></div>`}
+function mbUsage(st){const S=SUBS[st.sub]||SUBS[0];const full=S.used>=S.of;
+  return mbNav('Forbrug','sub')+`<div class="m-pad m-pad40"><div class="m-tabsg"><span class="on" data-t="Fane: Data" data-dead>Data</span><span data-t="Fane: Tale" data-dead>Tale</span><span data-t="Fane: Sms" data-dead>Sms</span></div>
+  ${full?mCard(`Hver måned bruger du ${S.used} GB data på dit mobilabonnement med ${S.of} GB data.`,'Vi har fundet nogle mobilabonnementer, der passer bedre til dig, så du ikke skal bekymre dig om dit dataforbrug.','Se forslag til abonnement',mAct('nav',' data-p="plans"'),{ic:'#f0ebdc'}).replace('class="vt"','class="vt" style="margin-bottom:8px"').replace('class="vb"','class="vb" style="margin-top:0"'):''}
+  <div><h2 class="m-h26">Data</h2><p class="m-lead2">Du har fri data i Danmark og du kan max bruge 55 GB data i udlandet. Hvis du overskrider det dataforbrug, der er inkluderet i abonnementet, nedsættes hastigheden til 1 Mbit/s.</p></div>
+  <div><p class="m-h16">Dit forbrug i August</p><p class="m-il" style="margin-top:4px">Dit forbrug nulstilles om 6 dage</p><div class="m-cream" style="margin-top:16px" data-t="Modul: Data brugt" data-dead><p class="m-il">Data brugt</p><div style="margin-top:12px">${mbBar(S.used/S.of,full)}</div><p class="m-il" style="color:rgba(0,0,0,.8);margin-top:8px">${S.used} GB brugt af ${S.of} GB</p></div></div></div>`}
 function mbPlanCard(p,i,badge,btn){
-  return `<div class="plan" data-t="Abonnementskort: ${p.name}" data-dead><div class="m-top"><p class="pl-l">Abonnement</p>${badge||''}</div><div class="pl-g"><p class="pl-n">${p.name}</p><div><p class="pl-p">${p.price} <small>kr./md.</small></p><ul class="pl-f">${[`Op til ${p.gb} GB data i mere end 100 lande med Roaming World`,'Fri tale og sms i Danmark','YouSee Musik','MobilSikker'].map(f=>`<li>${CHECK}<span>${f}</span></li>`).join('')}</ul>${btn?`<button type="button" class="chip" ${mAct('tray',` data-pl="${i}"`)} data-t="Knap: Vælg (${p.name})">Vælg</button>`:''}</div></div></div>`;
+  return `<div class="plan" data-t="Abonnementskort: ${p.name}" data-dead><div class="m-top"><p class="pl-l">Abonnement</p>${badge||''}</div><div class="pl-g"><p class="pl-n">${p.name}</p><div><p class="pl-p">${p.price} <small>kr./md.</small></p><ul class="pl-f">${[`Op til ${p.gb} GB data i mere end 100 lande med Roaming World`,'Fri tale og sms i Danmark','YouSee Musik','MobilSikker'].map(f=>`<li>${CHECK}<span>${f}</span></li>`).join('')}</ul>${btn?`<button type="button" class="chip m-velg" ${mAct('tray',` data-pl="${i}"`)} data-t="Knap: Vælg (${p.name})">Vælg</button>`:''}</div></div></div>`;
 }
 function mbPlans(){return mbNav('Skift abonnement')+`<div class="m-pad"><p class="m-lead">Du har 25 GB Mobil. Vi vil anbefale dig en af disse to abonnementer.</p>${PLANS.map((p,i)=>mbPlanCard(p,i,'',true)).join('')}</div>`}
 function mbShop(product){
@@ -577,7 +623,7 @@ function mbTray(st){
 }
 function mbConf(st){
   const p=PLANS[(st.lastPl!==undefined?st.lastPl:1)]||PLANS[1];
-  const c=st.conf==='betaling'?['Din betalingsmetode er nu skiftet til automatisk betaling','Dine fremtidige regninger vil automatisk blive betalt med MobilePay og starter med den regning, der bliver oprettet den 1. januar 2027.<br><br>Du skal betale dine regninger, som du plejer, indtil den 1. januar 2027.<br><br>Bemærk: Der kan gå op til 10 minutter, før din betalingsmetode er opdateret.']:[`Dit skifte til ${p.name} er bekræftet`,`Dit nye abonnement træder i kraft den 1. januar 2027 og koster ${p.price} kr./md. Du modtager din første regning den 1. februar 2027.`];
+  const c=st.conf==='betaling'?['Din betalingsmetode er nu skiftet til automatisk betaling','Dine fremtidige regninger vil automatisk blive betalt med MobilePay og starter med den regning, der bliver oprettet den 1. januar 2027.<br><br>Du skal betale dine regninger, som du plejer, indtil den 1. januar 2027.<br><br>Bemærk: Der kan gå op til 10 minutter, før din betalingsmetode er opdateret.']:[`Dit skift til mobilabonnementet ${p.name} er bekræftet`,`Dit nye mobilabonnement træder i kraft den 1. januar 2027 og koster ${p.price} kr./md. Du modtager din første regning den 1. februar 2027.`];
   return `<div class="m-ov m-full"><div class="m-panel m-sheetfull" data-t="Bekræftelse" data-dead><div class="m-shd"><button type="button" class="ic36" ${mAct('confok')} data-t="Bekræftelse: Luk" aria-label="Luk">${MBI.x}</button></div><div class="m-ovsc m-cbody"><span class="m-ok">${MBI.check}</span><h2 class="m-h2" style="text-align:center">${c[0]}</h2><p class="m-ctext">${c[1]}</p></div><div class="m-acts"><button type="button" class="m-pbtn" ${mAct('confok')} data-t="Bekræftelse: Ok">Ok</button></div></div></div>`;
 }
 function mbTabs(st){
@@ -586,9 +632,9 @@ function mbTabs(st){
   return `<nav class="m-tabs">${T.map(([k,l,ic,a])=>`<button type="button" class="m-tab${act===k?' on':''}" ${a} data-t="Fane: ${l}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
 }
 function mbHTML(st,T,cls){
-  const pg=st.page,comp=!(pg==='subs'||pg==='plans');
-  const body=pg==='bills'?mbBills():pg==='subs'?mbSubs():pg==='plans'?mbPlans():pg==='shop'?mbShop(false):pg==='product'?mbShop(true):mbHome(st);
-  const padded=!(pg==='subs'||pg==='plans'||pg==='shop'||pg==='product');
+  const pg=st.page,comp=true;
+  const body=pg==='bills'?mbBills(st):pg==='subs'?mbSubs(st):pg==='sub'?mbSub(st):pg==='usage'?mbUsage(st):pg==='plans'?mbPlans():pg==='shop'?mbShop(false):pg==='product'?mbShop(true):mbHome(st);
+  const padded=!(pg==='subs'||pg==='plans'||pg==='sub'||pg==='usage'||pg==='shop'||pg==='product');
   const bar=pg==='product'?`<div class="ws-bar m-pbar" data-t="Shop: prisboks" data-dead><img src="webshop-bar.webp" width="393" height="${WS_BAR}" alt="" draggable="false"><span class="ws-hot" style="left:16px;top:138px;width:361px;height:34px" data-t="Shop: Læg i kurv" data-dead></span></div>`:'';
   const ov=st.conf?mbConf(st):st.tray?mbTray(st):st.chat.open?mbChat(st,T):'';
   return `<div class="frame mb ${cls||''}${ov?' m-hasov':''}" data-pg="${pg}"><div class="mscroll"><div class="${padded?'m-pc':'m-pc0'}">${body}</div></div><div class="mdock">${bar}${comp?`<div class="m-comp">${mbComposer('dock')}</div>`:''}${mbTabs(st)}</div>${ov}</div>`;
@@ -639,7 +685,7 @@ function mbClick(e){
   }
   const a=b.dataset.ma;
   if(a==='chatmin'){if(e.target.closest('.mc-sheet')&&!b.classList.contains('ic36'))return;return mbDispatch({ty:'chat',v:'min'})}
-  if(a==='nav')return mbDispatch({ty:'nav',p:b.dataset.p});
+  if(a==='nav')return mbDispatch({ty:'nav',p:b.dataset.p,sub:b.dataset.sub!==undefined?+b.dataset.sub:undefined});
   if(a==='ask')return mbAsk(b.dataset.q,'knap',b.dataset.k);
   if(a==='chatopen')return mbDispatch({ty:'chat',v:'open'});
   if(a==='chatclose')return mbDispatch({ty:'chat',v:'close'});
@@ -677,6 +723,7 @@ function mbGeo(r,k){
   return g;
 }
 
+document.addEventListener('pointerdown',e=>{if(view!=='test')return;const k=document.querySelector('#fwrap .corner');if(!k)return;const r=k.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;const n=Date.now();taps=taps.filter(x=>n-x<1000);taps.push(n);if(taps.length>=3){taps=[];setTimeout(openPanel,0)}},true);
 /* ---------- storage ---------- */
 let db=null,dbState='wait',remote=new Map(),local={};
 try{local=JSON.parse(localStorage.getItem('oa-bt-v1')||'{}')||{}}catch(e){local={}}
@@ -773,7 +820,7 @@ function startProto(){
   fr.addEventListener('click',e=>{const x=e.target.closest('[data-close]');if(x){const h=x.closest('.sh-help');if(h)h.remove();return}
     const b=e.target.closest('[data-ask]');if(b)ask(b.dataset.ask,b.classList.contains('vl')?'link':(b.closest('.dk')?'forslag':'knap'),b.dataset.k,b.dataset.pl,b.hasAttribute('data-nb'));if(e.target.closest('.mic'))fr.querySelector('input').focus()});
   fr.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=fr.querySelector('input');const v=i.value;i.value='';if(v.trim())log({ty:'k',tx:''});ask(v,'skrevet')});
-  w.querySelector('.corner').addEventListener('pointerdown',e=>{const n=Date.now();taps=taps.filter(x=>n-x<1000);taps.push(n);if(taps.length>=3){taps=[];openPanel()}});
+
 }
 const vh=()=>Math.round((window.visualViewport&&visualViewport.height)||innerHeight);
 const isPhone=()=>Math.min(innerWidth,screen.width||innerWidth)<600||matchMedia('(pointer:coarse) and (max-width:900px)').matches;
@@ -856,9 +903,9 @@ function renderRes(){
   const base=clicks.filter(c=>(rs.p==='alle'||c.p===rs.p)&&(rs.o==='alle'||c.o===rs.o));
   const cnt=k=>base.filter(c=>c.s===k).length;
   const isB=rs.t==='b';
-  if(isB&&!String(rs.s).startsWith('m:')){const cc={};base.forEach(c=>{cc[c.s]=(cc[c.s]||0)+1});rs.s=Object.keys(cc).filter(k=>k.startsWith('m:')).sort((a,b)=>cc[b]-cc[a])[0]||'m:home_a'}
+  if(isB&&!String(rs.s).startsWith('m:')){const cc={};base.forEach(c=>{cc[c.s]=(cc[c.s]||0)+1});rs.s=Object.keys(cc).filter(k=>k.startsWith('m:')).sort((a,b)=>cc[b]-cc[a])[0]||'m:home_1'}
   if(!isB&&String(rs.s).startsWith('m:'))rs.s='start';
-  const scrKeys=isB?[...new Set(['m:home_a',...Object.keys(MBL).filter(k=>cnt(k)>0||k===rs.s),...base.map(c=>c.s).filter(k=>String(k).startsWith('m:'))])]:Object.keys(SCREENS).filter(k=>k==='start'||k===rs.s||cnt(k)>0);
+  const scrKeys=isB?[...new Set(['m:home_1',...Object.keys(MBL).filter(k=>cnt(k)>0||k===rs.s),...base.map(c=>c.s).filter(k=>String(k).startsWith('m:'))])]:Object.keys(SCREENS).filter(k=>k==='start'||k===rs.s||cnt(k)>0);
   const sel=base.filter(c=>c.s===rs.s);
   const by={};sel.forEach(c=>{const k=String(c.el);(by[k]=by[k]||{n:0,d:+c.d}).n++});
   const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);const mx=top.length?top[0][1].n:1;
@@ -900,8 +947,8 @@ function renderRes(){
 function mbCanon(key,ss,sel){
   const smap=new Map(ss.map(x=>[x.id,x]));const c=sel[0];
   if(c&&smap.get(c.sid)){const st=mbFold(smap.get(c.sid),+c.t||0);st.sc={};return st}
-  const g={home_a:'t1',home_b:'t3',home_c:'t5',home_d:'t6'};const k=key.slice(2);const st=mbInit(g[k]||'t1');
-  if(['bills','subs','plans','shop','product'].includes(k))st.page=k;
+  const k=key.slice(2);const st=mbInit(/^home_\d/.test(k)?'t'+k.slice(5):k==='bills_2'?'t2':'t1');
+  const pk=k.replace(/_\d$/,'');if(['bills','subs','plans','shop','product','sub','usage'].includes(pk)){st.page=pk;const n=k.match(/^(sub|usage)_(\d)/);if(n)st.sub=+n[2]}
   if(k==='tray'){st.page='plans';st.tray={pl:1};st.lastPl=1}
   if(k.startsWith('conf_'))st.conf=k.slice(5);
   if(k.startsWith('chat_')&&k!=='chat_tom'){st.chat.open=true;const kk=k.slice(5);st.chat.turns=[{q:kk==='venter'?'Forklar regningen':(SCREENS[kk]||'').replace(/^Svar: /,''),k:kk==='venter'?'regning':kk,at:0,th:kk==='venter'?1e12:0}]}
@@ -910,7 +957,7 @@ function mbCanon(key,ss,sel){
 }
 const mbcache=new Map();
 function mbMeasure(st,T,ov){
-  const key=JSON.stringify([st.page,st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th])]);if(mbcache.has(key))return mbcache.get(key);
+  const key=JSON.stringify([st.page,st.sub,st.auto,st.sw,st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th])]);if(mbcache.has(key))return mbcache.get(key);
   meas.innerHTML=mbHTML(st,T,'static'+(ov?'':' long'));const f=meas.firstChild;
   if(ov){f.style.height=H+'px';const o=f.querySelector('.m-ovsc');const ex=o?Math.max(0,o.scrollHeight-o.clientHeight):0;f.style.height=(H+ex)+'px'}
   const fb=f.getBoundingClientRect().top,o=f.querySelector('.m-ovsc');
@@ -998,7 +1045,7 @@ function fitRP(){if(!RP)return;const w=$('#rpw2'),k=w.clientWidth/W;w.querySelec
 function renderRP(force){
   if(!RP)return;const T=RP.T,w=$('#rpw2'),sc=w.querySelector('.sc');
   if(tvOf(RP.s)==='b'){const st=mbFold(RP.s,T),h=valAt(RP.hs,T,H);
-    const key=JSON.stringify([st.page,st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th]),h]);
+    const key=JSON.stringify([st.page,st.sub,st.auto,st.sw,st.task,st.tray,st.conf,st.chat.open,st.chat.turns.map(t=>[t.k,t.q,t.pl,T-t.at>=t.th]),h]);
     if(force||key!==RP.key){RP.key=key;RP.h=h;sc.innerHTML=mbHTML(st,T,'static');sc.firstChild.style.height=h+'px';fitRP();const cb=sc.querySelector('.mc-body');if(cb)sp(cb)}
     const f=sc.firstChild;f.querySelector('.mscroll').scrollTop=st.sc.s||0;
     const cb=f.querySelector('.mc-body');if(cb){const l=cb.querySelectorAll('.turn');cb.scrollTop=st.sc.cs!==undefined?st.sc.cs:(l.length?l[l.length-1].offsetTop-16:0)}
@@ -1083,7 +1130,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261202155745';
+const BUILD='20261203114244';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
