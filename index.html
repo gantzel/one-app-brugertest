@@ -357,7 +357,7 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
   </div>
 </div>
 
-<div id="wipeOv" class="wipe-ov hide" role="dialog" aria-modal="true" aria-labelledby="wipeH"><div class="wipe-box"><h2 class="h" id="wipeH">Slet alle data?</h2><p class="mut" style="margin-top:8px">Alle sessioner, klik, heatmaps og afspilninger på denne enhed bliver slettet. Det kan ikke fortrydes.</p><div class="wipe-acts"><button class="btn" id="wipeNo" type="button">Annullér</button><button class="btn wipe-yes" id="wipeYes" type="button">Ja, slet alt</button></div></div></div>
+<div id="wipeOv" class="wipe-ov hide" role="dialog" aria-modal="true" aria-labelledby="wipeH"><div class="wipe-box"><h2 class="h" id="wipeH">Slet alle data?</h2><p class="mut" id="wipeP" style="margin-top:8px">Alle sessioner, klik, heatmaps og afspilninger på denne enhed bliver slettet. Det kan ikke fortrydes.</p><div class="wipe-acts"><button class="btn" id="wipeNo" type="button">Annullér</button><button class="btn wipe-yes" id="wipeYes" type="button">Ja, slet alt</button></div></div></div>
 <div id="vRes" class="wrap hide">
   <div class="top">
     <div class="mark"><a href="#" class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none">← Ny test</a>Resultater</div>
@@ -928,7 +928,7 @@ function renderRes(){
     <div class="box"><h2 class="h">Hvad blev der klikket på · ${esc(scrLabel(rs.s))}</h2>${top.length?top.map(([l,v])=>`<div class="trow"><span class="lb">${esc(l)}${v.d?'<span class="tag">ingen funktion</span>':''}</span><span class="n">${v.n}</span><div class="meter"><i style="width:${Math.round(v.n/mx*100)}%"></i></div></div>`).join(''):'<p class="mut">Ingen klik på denne skærm endnu.</p>'}</div>
     <div class="box"><h2 class="h">Spørgsmål deltagerne skrev selv</h2>${asks.filter(a=>a.src==='skrevet').length?`<div class="qlist">${asks.filter(a=>a.src==='skrevet').map(a=>`<div class="qi"><span class="who">${esc(a.p)}</span><span>${esc(a.tx)}</span></div>`).join('')}</div>`:'<p class="mut">Ingen endnu – alle har brugt forslagene.</p>'}</div>
    </div></div>
-   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(scrLabel(e.s))+')</span>':e.ty==='a'?(e.s==='efter'?'Alert og kort vist':'Spurgte: “'+esc(e.tx)+'”'):e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">${confirmDel===s.id?'Bekræft sletning':'Slet'}</button></td></tr>`}).join('')}</tbody></table></div></div>`;
+   <div class="box" style="margin-top:8px"><h2 class="h">Sessioner</h2><div style="overflow-x:auto"><table><thead><tr><th>Deltager</th><th class="hidem">Start</th><th class="num">Varighed</th><th class="num">Klik</th><th class="num">1. klik</th><th></th></tr></thead><tbody>${ss.map(s=>{const c=s.ev.filter(e=>e&&e.ty==='c');const end=+s.en||(s.ev.length?+s.st+ +s.ev[s.ev.length-1].t:+s.st);return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${pc(s.p)};margin-right:8px"></span>${esc(s.p)}${s.en?'':' <span class="tag">ikke afsluttet</span>'}<details><summary>Forløb</summary><div class="tl">${s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).map(e=>`<span>${fmtT(+e.t||0)} · ${e.ty==='c'?esc(e.el)+' <span class="mut">('+esc(scrLabel(e.s))+')</span>':e.ty==='a'?(e.s==='efter'?'Alert og kort vist':'Spurgte: “'+esc(e.tx)+'”'):e.ty==='o'?'Ny opgave: '+esc(e.tx||'ingen'):e.ty==='w'?'Webshoppen åbnede':e.ty==='x'?'Lukkede webshoppen':'Prototype nulstillet'}</span>`).join('')||'<span class="mut">Ingen handlinger</span>'}</div></details></td><td class="hidem">${new Date(+s.st).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td class="num">${fmtT(end-(+s.st))}</td><td class="num">${c.length}</td><td class="num">${c.length?fmtT(+c[0].t):'–'}</td><td class="num" style="white-space:nowrap"><button class="btn pri sm" type="button" data-play="${esc(s.id)}">▶ Afspil</button> <button class="btn sm" type="button" data-del="${esc(s.id)}">Slet</button></td></tr>`}).join('')}</tbody></table></div></div>`;
   // phone render for screen
   if(isB)return mbResPhone(ss,sel,pc);
   const T=(q,k,o={})=>({q,k,v:o.v===undefined?true:o.v,pl:o.pl,shop:o.shop});
@@ -1108,14 +1108,15 @@ $('#vRes').addEventListener('click',async e=>{
   if(b.dataset.tt){rs.t=b.dataset.tt;rs.s='start';renderRes()}
   else if(b.dataset.scr){rs.s=b.dataset.scr;renderRes()}
   else if(b.dataset.mode){rs.mode=b.dataset.mode;renderRes()}
-  else if(b.id==='wipeBtn'){$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
-  else if(b.dataset.del){const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderRes();return}confirmDel=null;delete local[id];saveLocal();remote.delete(id);if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}renderRes();homeInfo()}
+  else if(b.id==='wipeBtn'){wipeId=null;$('#wipeH').textContent='Slet alle data?';$('#wipeP').textContent='Alle sessioner, klik, heatmaps og afspilninger på denne enhed bliver slettet. Det kan ikke fortrydes.';$('#wipeYes').textContent='Ja, slet alt';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
+  else if(b.dataset.del){const id=b.dataset.del;const se=allSessions().find(x=>x.id===id);wipeId=id;$('#wipeH').textContent=`Slet ${se?se.p:'deltageren'}?`;$('#wipeP').textContent=`Sessionen med ${se?se.p:'deltageren'}${se?' i '+tName(tvOf(se)):''} bliver slettet med klik, heatmap og afspilning. Det kan ikke fortrydes.`;$('#wipeYes').textContent='Ja, slet';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
 });
 
 $('#wipeNo').onclick=()=>$('#wipeOv').classList.add('hide');
 $('#wipeOv').addEventListener('click',e=>{if(e.target.id==='wipeOv')$('#wipeOv').classList.add('hide')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#wipeOv').classList.add('hide')});
-$('#wipeYes').onclick=async()=>{const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();$('#wipeOv').classList.add('hide');confirmDel=null;renderRes();homeInfo();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}};
+let wipeId=null;
+$('#wipeYes').onclick=async()=>{if(wipeId){const id=wipeId;wipeId=null;delete local[id];saveNow();remote.delete(id);$('#wipeOv').classList.add('hide');renderRes();homeInfo();if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}return}const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();$('#wipeOv').classList.add('hide');confirmDel=null;renderRes();homeInfo();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}};
 $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.value;renderRes()}if(e.target.id==='selO'){rs.o=e.target.value;renderRes()}});
 $('#csvBtn').addEventListener('click',async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1144,7 +1145,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203142308';
+const BUILD='20261203142812';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
