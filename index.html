@@ -203,7 +203,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 /* Module based */
 .frame.mb .mscroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .frame.mb .mscroll::-webkit-scrollbar{display:none}
-.m-pc{padding:60px 20px calc(var(--dockh,170px) + 32px)}.m-pc0{padding:0 0 calc(var(--dockh,170px) + 32px)}
+.m-pc{padding:60px 20px calc(var(--dockh,calc(140px + env(safe-area-inset-bottom))) + 32px)}.m-pc0{padding:0 0 calc(var(--dockh,calc(140px + env(safe-area-inset-bottom))) + 32px)}
 .frame.mb[data-pg=product] .m-pc0,.frame.mb[data-pg=shop] .m-pc0{padding-bottom:var(--dockh,320px)}
 .frame.mb .m-pc>*+*{margin-top:16px}.frame.mb .m-pc>.m-hero+*{margin-top:40px}.frame.mb .m-pc>.m-title+*{margin-top:40px}
 .mdock{position:absolute;left:0;right:0;bottom:0;background:#fff;z-index:10}
@@ -695,7 +695,9 @@ function mbClick(e){
   if(a==='confskift')return mbDispatch({ty:'conf',v:'skift'});
   if(a==='confok'){const was=MS.conf;mbDispatch({ty:'conf',v:null});if(was==='skift')mbDispatch({ty:'nav',p:'home'});return}
 }
-function mbPad(f){const d=f&&f.querySelector('.mdock');if(d)f.style.setProperty('--dockh',d.offsetHeight+'px')}
+let mbRO=null;
+function mbPad(f){const d=f&&f.querySelector('.mdock');if(!d)return;const set=()=>{const h=d.offsetHeight;if(h>0)f.style.setProperty('--dockh',h+'px');else f.style.removeProperty('--dockh')};set();
+  if(f===fr){if(mbRO)mbRO.disconnect();mbRO=new ResizeObserver(set);mbRO.observe(d)}}
 function mbWire(){
   const f=fr;
   f.addEventListener('pointerdown',rec,true);
@@ -1133,7 +1135,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203123440';
+const BUILD='20261203124627';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
