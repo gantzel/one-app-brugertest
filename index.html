@@ -529,9 +529,9 @@ function mbApply(st,e){
   switch(e.ty){
   case'o':if(e.tk)return mbInit(e.tk);return st;
   case'r':return mbInit(st.task);
-  case'nav':if(e.p==='back'){st.page=st.hist.pop()||'home'}else{if(e.p==='home'||e.p==='bills'||e.p==='shop')st.hist=[];else if(st.page!==e.p)st.hist.push(st.page);st.page=e.p}if(e.sub!==undefined)st.sub=+e.sub;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
-  case'a':if((KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')))==='regning')st.expl=true;st.chat.open=true;st.chat.turns.push({q:e.nb?null:String(e.tx||''),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
-  case'chat':if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false;st.chat.turns=[]}return st;
+  case'nav':if(st.pend)st.expl=true;if(e.p==='back'){st.page=st.hist.pop()||'home'}else{if(e.p==='home'||e.p==='bills'||e.p==='shop')st.hist=[];else if(st.page!==e.p)st.hist.push(st.page);st.page=e.p}if(e.sub!==undefined)st.sub=+e.sub;st.tray=null;st.conf=null;st.chat.open=false;st.sc.s=0;return st;
+  case'a':if((KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')))==='regning')st.pend=true;st.chat.open=true;st.chat.turns.push({q:e.nb?null:String(e.tx||''),k:KINDS.includes(e.s)?e.s:kindOf(String(e.tx||'')),pl:e.pl,at:t,th:+e.th||1950});st.sc.cs=undefined;return st;
+  case'chat':if(e.v!=='open'&&st.pend)st.expl=true;if(e.v==='open')st.chat.open=true;else if(e.v==='min')st.chat.open=false;else if(e.v==='close'){st.chat.open=false;st.chat.turns=[]}return st;
   case'tray':st.tray=e.v==='close'?null:{pl:+e.pl||0};if(e.v!=='close')st.lastPl=+e.pl||0;st.chat.open=false;st.sc.ts=0;return st;
   case'conf':if(e.v==='betaling')st.auto=true;if(e.v==='skift')st.sw=true;st.conf=e.v||null;if(e.v){st.tray=null;st.chat.open=false}return st;
   case's':st.sc.s=+e.y||0;return st;
@@ -1130,7 +1130,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203114806';
+const BUILD='20261203115017';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
