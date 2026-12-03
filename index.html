@@ -283,6 +283,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .m-velg{width:100%;margin-top:16px}
 .m-subc .sdiv{margin:20px 0 16px}
 .frame.mb .m-pad>.vcard{margin-top:16px}
+.wipe-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}.wipe-ov.hide{display:none}.wipe-box{background:#fff;border-radius:16px;padding:24px;max-width:380px;width:100%}.wipe-acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.wipe-acts .btn{flex:1}.wipe-yes{background:#e5484d;border-color:#e5484d;color:#fff}
 .frame.static{pointer-events:none;box-shadow:0 0 0 1px var(--line)}
 .frame.static *{animation:none!important}
 
@@ -356,6 +357,7 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
   </div>
 </div>
 
+<div id="wipeOv" class="wipe-ov hide" role="dialog" aria-modal="true" aria-labelledby="wipeH"><div class="wipe-box"><h2 class="h" id="wipeH">Slet alle data?</h2><p class="mut" style="margin-top:8px">Alle sessioner, klik, heatmaps og afspilninger på denne enhed bliver slettet. Det kan ikke fortrydes.</p><div class="wipe-acts"><button class="btn" id="wipeNo" type="button">Annullér</button><button class="btn wipe-yes" id="wipeYes" type="button">Ja, slet alt</button></div></div></div>
 <div id="vRes" class="wrap hide">
   <div class="top">
     <div class="mark"><a href="#" class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none">← Ny test</a>Resultater</div>
@@ -1106,10 +1108,14 @@ $('#vRes').addEventListener('click',async e=>{
   if(b.dataset.tt){rs.t=b.dataset.tt;rs.s='start';renderRes()}
   else if(b.dataset.scr){rs.s=b.dataset.scr;renderRes()}
   else if(b.dataset.mode){rs.mode=b.dataset.mode;renderRes()}
-  else if(b.id==='wipeBtn'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tryk igen for at slette alt på denne enhed';setTimeout(()=>{b.dataset.ok='';b.textContent='Slet alle data'},4000);return}
-    b.dataset.ok='';b.textContent='Slet alle data';const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}confirmDel=null;renderRes();homeInfo()}
+  else if(b.id==='wipeBtn'){$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
   else if(b.dataset.del){const id=b.dataset.del;if(confirmDel!==id){confirmDel=id;renderRes();return}confirmDel=null;delete local[id];saveLocal();remote.delete(id);if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}renderRes();homeInfo()}
 });
+
+$('#wipeNo').onclick=()=>$('#wipeOv').classList.add('hide');
+$('#wipeOv').addEventListener('click',e=>{if(e.target.id==='wipeOv')$('#wipeOv').classList.add('hide')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#wipeOv').classList.add('hide')});
+$('#wipeYes').onclick=async()=>{const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();$('#wipeOv').classList.add('hide');confirmDel=null;renderRes();homeInfo();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}};
 $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.value;renderRes()}if(e.target.id==='selO'){rs.o=e.target.value;renderRes()}});
 $('#csvBtn').addEventListener('click',async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1138,7 +1144,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261203141751';
+const BUILD='20261203142308';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
