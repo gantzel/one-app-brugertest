@@ -923,8 +923,8 @@ function insTop(t,ss){
   const card=f=>`<details class="ins-card" data-id="${esc(f.id)}"${open.has(f.id)?' open':''}><summary><b>${esc(f.title)}</b><span class="ins-meta2"><span>${f.kind==='issue'?'Set hos':'Gjaldt'} <b class="ins-n">${f.participants.length} af ${n}</b></span>${f.screen?`<span class="mut">${esc(scrLabel(f.screen))}</span>`:''}</span><span class="ins-rec"><span class="mut">Anbefaling:</span> ${esc(f.rec)}</span></summary>
     <div class="ins-more"><p>${esc(f.observation)}</p><p class="mut" style="font-size:13px">Set hos ${f.participants.map(esc).join(', ')}</p>${(f.quotes||[]).map(q=>`<p class="ins-quote">“${esc(q.text)}” <span class="mut" style="font-style:normal">${esc(q.p)}</span></p>`).join('')}${f.screen?`<button type="button" class="btn sm" data-iscr="${esc(f.screen)}">Se heatmap for skærmen</button>`:''}</div></details>`;
   const colm=(title,L)=>`<div class="ins-colm"><p class="ins-ct">${title} <span class="mut">${L.length}</span></p>${L.length?[...L].sort(by).map(card).join(''):'<p class="mut">Ingen.</p>'}</div>`;
-  return `<details class="box ins-top-box" id="insBox"${INS.open?' open':''}><summary class="ins-sumh"><div><h2 class="h">Samlet resultat</h2><span class="mut" style="font-size:14px">${n} deltagere · ${iss.length} ${iss.length===1?'forbedring':'forbedringer'} · ${pos.length} ${pos.length===1?'styrke':'styrker'}</span></div><span class="ins-tog"><span>${INS.open?'Skjul':'Vis'}</span>${CHEV}</span></summary>
-   <div class="ins-inner"><div class="ins-grid">${colm('Forbedringer',iss)}${colm('Styrker',pos)}</div>
+  return `<details class="box ins-top-box" id="insBox"${INS.open?' open':''}><summary class="ins-sumh"><div><h2 class="h">Samlet resultat</h2><span class="mut" style="font-size:14px">${n} ${n===1?'deltager':'deltagere'} · ${iss.length} ${iss.length===1?'forbedring':'forbedringer'} · ${pos.length} ${pos.length===1?'styrke':'styrker'}</span></div><span class="ins-tog"><span>${INS.open?'Skjul':'Vis'}</span>${CHEV}</span></summary>
+   <div class="ins-inner">${F.length?`<div class="ins-grid">${colm('Forbedringer',iss)}${colm('Styrker',pos)}</div>`:`<p class="mut">Der er ikke importeret fund for ${esc((TESTS.find(x=>x.id===t)||{}).name||'')} endnu. Tilføj rækker med denne test i kolonnen Test, og importér filen igen.</p>`}
    ${D.source.synthetic?`<p class="mut" style="font-size:13px;margin-top:16px">${esc(D.source.footer)}</p>`:''}</div></details>`;
 }
 $('#vRes').addEventListener('toggle',e=>{if(e.target.id!=='insBox')return;INS.open=e.target.open;try{localStorage.setItem('oa-ins-open',INS.open?'1':'0')}catch(_){}const t=e.target.querySelector('.ins-tog span');if(t)t.textContent=INS.open?'Skjul':'Vis'},true);
@@ -1382,7 +1382,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261211092023';
+const BUILD='20261211092706';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
