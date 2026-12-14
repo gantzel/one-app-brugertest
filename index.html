@@ -444,7 +444,7 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
   </div>
 </div>
 
-<div id="wipeOv" class="wipe-ov hide" role="dialog" aria-modal="true" aria-labelledby="wipeH"><div class="wipe-box"><h2 class="h" id="wipeH">Slet alle data?</h2><p class="mut" id="wipeP" style="margin-top:8px">Alle sessioner, klik, heatmaps og afspilninger på denne enhed bliver slettet. Det kan ikke fortrydes.</p><div class="wipe-acts"><button class="btn" id="wipeNo" type="button">Annullér</button><button class="btn wipe-yes" id="wipeYes" type="button">Ja, slet alt</button></div></div></div>
+<div id="wipeOv" class="wipe-ov hide" role="dialog" aria-modal="true" aria-labelledby="wipeH"><div class="wipe-box"><h2 class="h" id="wipeH">Slet alle data?</h2><p class="mut" id="wipeP" style="margin-top:8px">Alle sessioner, klik, heatmaps, afspilninger og UX insights på denne enhed bliver slettet. Det kan ikke fortrydes.</p><div class="wipe-acts"><button class="btn" id="wipeNo" type="button">Annullér</button><button class="btn wipe-yes" id="wipeYes" type="button">Ja, slet alt</button></div></div></div>
 <div id="vRes" class="wrap hide">
   <div class="top">
     <div class="mark"><a href="#" class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none">← Ny test</a>Resultater</div>
@@ -456,6 +456,7 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
         <p class="dmenu-h">UX insights</p>
         <button type="button" role="menuitem" id="insImpBtn">Importér UX insights</button>
         <a role="menuitem" href="ux-insights-skabelon.xlsx" download>Hent skabelon</a>
+        <button type="button" role="menuitem" id="insDelBtn" class="danger">Slet UX insights</button>
         <hr>
         <button type="button" role="menuitem" id="wipeBtn" class="danger">Slet alle data</button>
       </div></details><input type="file" id="insFile" accept=".xlsx,.csv" hidden>
@@ -490,38 +491,8 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
 </div>
 
 <script id="insights-data">
-/* UX Insights – datakilde.
-   Indhold: SYNTETISKE EKSEMPELDATA. Ingen rigtige deltagere, citater eller fund.
-   Senere: erstat loadInsights() med en godkendt intern kilde, der returnerer samme form:
-     participants: [{id, test:'a'|'b'}]
-     findings:     [{id, test, task:'t1'..'t6', kind:'issue'|'positive', title, screen? (skærm-id i testen), participants:[id],
-                     observation, quotes:[{p, text}], rec}] */
-const INSIGHTS_DEMO={
-  source:{label:'Eksempeldata',synthetic:true,
-    footer:'Findings er eksempeldata. Ingen API-forbindelser, login eller faktiske persondata. Rigtige data må kun tilføjes i et godkendt, adgangsbeskyttet miljø.'},
-  participants:[
-    {id:'P-01',test:'a'},{id:'P-02',test:'a'},{id:'P-03',test:'a'},{id:'P-04',test:'a'},{id:'P-05',test:'a'},
-    {id:'P-06',test:'b'},{id:'P-07',test:'b'},{id:'P-08',test:'b'},{id:'P-09',test:'b'}],
-  findings:[
-    {id:'a1',task:'t1',test:'a',kind:'positive',title:'Quick actions gør det let at komme i gang',screen:'start',participants:['P-01','P-02','P-04','P-05'],
-     observation:'De fleste valgte en quick action i stedet for at skrive selv.',quotes:[{p:'P-02',text:'Jeg trykkede bare på den, der lignede mit spørgsmål.'}],rec:'Bevar quick actions og hold dem korte.'},
-    {id:'a2',task:'t1',test:'a',kind:'issue',title:'Linjerne i regningsforklaringen er svære at forstå',screen:'regning',participants:['P-01','P-03','P-05'],
-     observation:'Deltagerne stoppede ved linjen om regulering og spurgte, hvad den betød.',quotes:[{p:'P-03',text:'Hvad er en regulering fra tidligere abonnement?'}],rec:'Forklar regulering med én sætning i hverdagssprog.'},
-    {id:'a3',task:'t2',test:'a',kind:'positive',title:'Bekræftelsen af automatisk betaling er tydelig',screen:'betaling_ja',participants:['P-02','P-03','P-04','P-05'],
-     observation:'Deltagerne kunne gengive, hvornår ændringen gælder fra.',quotes:[{p:'P-04',text:'Okay, så fra januar sker det af sig selv.'}],rec:'Bevar datoen og overgangen tydeligt i svaret.'},
-    {id:'a4',task:'t5',test:'a',kind:'issue',title:'Overgangen til webshoppen overrasker',screen:'shop',participants:['P-01','P-04'],
-     observation:'To deltagere vidste ikke, at de var på vej ud af appen.',quotes:[{p:'P-01',text:'Er jeg stadig i appen nu?'}],rec:'Sig tydeligt, at webshoppen åbner, og hvordan man kommer tilbage.'},
-    {id:'b1',task:'t1',test:'b',kind:'positive',title:'Kortet med næste regning giver hurtigt overblik',screen:'m:home_1',participants:['P-06','P-07','P-08','P-09'],
-     observation:'Alle fandt beløb og status uden at lede.',quotes:[{p:'P-07',text:'Det første jeg ser, er hvad jeg skal betale.'}],rec:'Bevar regningen øverst på forsiden.'},
-    {id:'b2',task:'t3',test:'b',kind:'issue',title:'"0 GB tilbage" opfattes som en fejl',screen:'m:home_1x3',participants:['P-06','P-08','P-09'],
-     observation:'Tre deltagere troede, at deres data var slået fra.',quotes:[{p:'P-08',text:'Har de lukket for min data?'}],rec:'Forklar, hvad der sker, når data er brugt op.'},
-    {id:'b3',task:'t4',test:'b',kind:'issue',title:'Abonnementer forventes under Profil',screen:'m:home_1',participants:['P-07','P-09'],
-     observation:'To deltagere trykkede på Profil for at finde deres abonnementer.',quotes:[{p:'P-09',text:'Jeg ville tro, det lå under min profil.'}],rec:'Overvej en genvej til abonnementer fra Profil.'},
-    {id:'b4',task:'t4',test:'b',kind:'issue',title:'Bemærkningen om skiftet bliver overset',screen:'m:subs',participants:['P-06','P-07'],
-     observation:'Deltagerne så ikke, hvornår det nye abonnement træder i kraft.',quotes:[{p:'P-06',text:'Hvornår skifter det så?'}],rec:'Giv datoen for skiftet mere vægt i kortet.'}
-  ]
-};
-
+/* UX Insights – ingen data i koden. Fund indlæses kun lokalt via "Importér UX insights" og gemmes i browseren. */
+const INSIGHTS_DEMO={source:{label:'Ingen',synthetic:false,footer:''},participants:[],findings:[]};
 </script>
 <script>
 {
@@ -921,10 +892,10 @@ async function insImport(file){
   }catch(e){INS.msg={ok:false,text:'Filen kunne ikke indlæses: '+(e.message||e),skipped:[]}}
   renderRes();
 }
-function insClear(){try{localStorage.removeItem(INS_KEY)}catch(e){}INS.data=INSIGHTS_DEMO;INS.msg={ok:true,text:'De importerede UX insights er fjernet. Eksempeldataene vises igen.',skipped:[]};renderRes()}
+function insClear(){try{localStorage.removeItem(INS_KEY)}catch(e){}INS.data=INSIGHTS_DEMO;INS.msg={ok:true,text:'UX insights er slettet fra denne enhed.',skipped:[]};renderRes()}
 function insBanner(){const D=INS.data;let h='';
   if(INS.msg){const m=INS.msg;h+=`<div class="box ins-msg${m.ok?'':' bad'}" role="status"><div><p>${esc(m.text)}</p>${m.skipped.length?`<ul>${m.skipped.slice(0,8).map(s=>`<li>${esc(s)}</li>`).join('')}${m.skipped.length>8?`<li>… og ${m.skipped.length-8} mere</li>`:''}</ul>`:''}</div><button type="button" class="btn sm" data-insmsg>Luk</button></div>`}
-  if(D&&D.source&&D.source.file){h+=`<p class="mut ins-src">UX insights fra ${esc(D.source.file)}, indlæst ${new Date(D.source.at).toLocaleDateString('da-DK',{day:'numeric',month:'short'})} · gemt kun på denne enhed · <button type="button" class="ins-lnk" data-insclear>Fjern</button></p>`}
+  if(D&&D.source&&D.source.file){h+=`<p class="mut ins-src">UX insights fra ${esc(D.source.file)}, indlæst ${new Date(D.source.at).toLocaleDateString('da-DK',{day:'numeric',month:'short'})} · gemt kun på denne enhed · <button type="button" class="ins-lnk" data-insdel>Slet</button></p>`}
   return h}
 /* ---------- UX Insights (UI) ---------- */
 const INS={data:null,msg:null,kind:'all',open:(()=>{try{return localStorage.getItem('oa-ins-open')==='1'}catch(e){return false}})()};
@@ -949,7 +920,7 @@ function insTop(t,ss){
    ${D.source.synthetic?`<p class="mut" style="font-size:13px;margin-top:16px">${esc(D.source.footer)}</p>`:''}</div></details>`;
 }
 $('#vRes').addEventListener('toggle',e=>{if(e.target.id!=='insBox')return;INS.open=e.target.open;try{localStorage.setItem('oa-ins-open',INS.open?'1':'0')}catch(_){}const t=e.target.querySelector('.ins-tog span');if(t)t.textContent=INS.open?'Skjul':'Vis'},true);
-$('#vRes').addEventListener('click',e=>{if(e.target.closest('[data-insmsg]')){INS.msg=null;renderRes();return}if(e.target.closest('[data-insclear]')){insClear();return}const f=e.target.closest('[data-ik]');if(f){INS.kind=f.dataset.ik;renderRes();return}
+$('#vRes').addEventListener('click',e=>{if(e.target.closest('[data-insmsg]')){INS.msg=null;renderRes();return}if(e.target.closest('[data-insdel]')){askInsDel();return}const f=e.target.closest('[data-ik]');if(f){INS.kind=f.dataset.ik;renderRes();return}
   const sc=e.target.closest('[data-iscr]');if(sc){rs.s=sc.dataset.iscr;rs.mode='heat';renderRes();const h=document.querySelector('#resBody .res');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}});
 /* ---------- storage ---------- */
 let db=null,dbState='wait',remote=new Map(),local={};
@@ -1364,11 +1335,12 @@ $('#vRes').addEventListener('click',async e=>{
   if(b.dataset.tt){rs.t=b.dataset.tt;rs.s='start';renderRes()}
   else if(b.dataset.scr){rs.s=b.dataset.scr;renderRes()}
   else if(b.dataset.mode){rs.mode=b.dataset.mode;renderRes()}
-  else if(b.id==='wipeBtn'){wipeId=null;$('#wipeH').textContent='Slet alle data?';$('#wipeP').textContent='Alle sessioner, klik, heatmaps og afspilninger på denne enhed bliver slettet. Det kan ikke fortrydes.';$('#wipeYes').textContent='Ja, slet alt';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
-  else if(b.dataset.del){const id=b.dataset.del;const se=allSessions().find(x=>x.id===id);wipeId=id;$('#wipeH').textContent=`Slet ${se?se.p:'deltageren'}?`;$('#wipeP').textContent=`Sessionen med ${se?se.p:'deltageren'}${se?' i '+tName(tvOf(se)):''} bliver slettet med klik, heatmap og afspilning. Det kan ikke fortrydes.`;$('#wipeYes').textContent='Ja, slet';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
+  else if(b.id==='insDelBtn'){askInsDel()}
+  else if(b.id==='wipeBtn'){wipeId=null;wipeIns=false;$('#wipeH').textContent='Slet alle data?';$('#wipeP').textContent='Alle sessioner, klik, heatmaps, afspilninger og UX insights på denne enhed bliver slettet. Det kan ikke fortrydes.';$('#wipeYes').textContent='Ja, slet alt';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
+  else if(b.dataset.del){wipeIns=false;const id=b.dataset.del;const se=allSessions().find(x=>x.id===id);wipeId=id;$('#wipeH').textContent=`Slet ${se?se.p:'deltageren'}?`;$('#wipeP').textContent=`Sessionen med ${se?se.p:'deltageren'}${se?' i '+tName(tvOf(se)):''} bliver slettet med klik, heatmap og afspilning. Det kan ikke fortrydes.`;$('#wipeYes').textContent='Ja, slet';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
 });
 
-$('#wipeNo').onclick=()=>$('#wipeOv').classList.add('hide');
+$('#wipeNo').onclick=()=>{wipeIns=false;$('#wipeOv').classList.add('hide')};
 $('#wipeOv').addEventListener('click',e=>{if(e.target.id==='wipeOv')$('#wipeOv').classList.add('hide')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#wipeOv').classList.add('hide')});
 let wipeId=null;
@@ -1377,7 +1349,9 @@ document.addEventListener('click',e=>{const m=document.getElementById('dMenu');i
 document.addEventListener('keydown',e=>{const m=document.getElementById('dMenu');if(e.key==='Escape'&&m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 $('#insImpBtn').onclick=()=>$('#insFile').click();$('#insFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)insImport(f)};
 document.addEventListener('click',e=>{document.querySelectorAll('details.more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-del]'))d.open=false})});
-$('#wipeYes').onclick=async()=>{if(wipeId){const id=wipeId;wipeId=null;delete local[id];saveNow();remote.delete(id);$('#wipeOv').classList.add('hide');renderRes();homeInfo();if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}return}const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();$('#wipeOv').classList.add('hide');confirmDel=null;renderRes();homeInfo();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}};
+let wipeIns=false;
+function askInsDel(){const m=$('#dMenu');if(m)m.open=false;wipeId=null;wipeIns=true;$('#wipeH').textContent='Slet UX insights?';$('#wipeP').textContent=insStored()?'De importerede UX insights bliver slettet fra denne enhed. Testdata (sessioner, klik og heatmaps) bliver ikke rørt. Det kan ikke fortrydes.':'Der er ingen UX insights gemt på denne enhed.';$('#wipeYes').textContent='Ja, slet UX insights';$('#wipeOv').classList.remove('hide');$('#wipeNo').focus()}
+$('#wipeYes').onclick=async()=>{if(wipeIns){wipeIns=false;insClear();$('#wipeOv').classList.add('hide');return}if(wipeId){const id=wipeId;wipeId=null;delete local[id];saveNow();remote.delete(id);$('#wipeOv').classList.add('hide');renderRes();homeInfo();if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}return}try{localStorage.removeItem(INS_KEY)}catch(e){}INS.data=INSIGHTS_DEMO;INS.msg=null;const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();$('#wipeOv').classList.add('hide');confirmDel=null;renderRes();homeInfo();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}};
 $('#vRes').addEventListener('change',e=>{if(e.target.id==='selP'){rs.p=e.target.value;renderRes()}if(e.target.id==='selO'){rs.o=e.target.value;renderRes()}});
 $('#csvBtn').addEventListener('click',async()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -1406,7 +1380,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261214140501';
+const BUILD='20261214153637';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
