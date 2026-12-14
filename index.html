@@ -335,6 +335,9 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .ana-src{font-size:13px;margin:2px 0 0}.ana-basis{display:block;font-size:12px;margin-top:4px}.ana-best td{font-weight:500}
 .sus-r{display:grid;grid-template-columns:160px 90px 1fr;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.sus-r b{font-weight:500}.sus-bar{grid-column:1/-1;position:relative;height:8px;background:var(--bg);border-radius:4px}.sus-bar i{position:absolute;left:0;top:0;bottom:0;background:#63e65f;border-radius:4px}.sus-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink,#000)}
 @media(max-width:700px){.sus-r{grid-template-columns:1fr 1fr}.sus-r .mut{grid-column:1/-1}}
+.hyp-i{border-top:1px solid var(--line)}.hyp-i summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 0;cursor:pointer;list-style:none}.hyp-i summary::-webkit-details-marker{display:none}.hyp-h{font-weight:500;color:var(--ink)}
+.hyp-v{flex:none;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:500;white-space:nowrap;max-width:50%;white-space:normal;text-align:center}.hyp-v.yes{background:#63e65f;color:rgba(0,0,0,.8)}.hyp-v.part{background:#fad48e;color:rgba(0,0,0,.8)}.hyp-v.no{background:#ffafa3;color:rgba(0,0,0,.8)}
+.hyp-b{padding:0 0 14px;font-size:14px;line-height:1.5;display:grid;gap:6px}.hyp-b p{margin:0}
 .ana-how{margin-top:16px}.ana-how ul{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.ana-how li{margin:4px 0}
 .ins-msg{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-left:4px solid #63e65f;margin-bottom:16px}
 .ins-msg.bad{border-left-color:#ff786e}.ins-msg ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
@@ -894,17 +897,18 @@ function insParse(rows){
   return{findings,skipped,participants:[...[...parts.a].map(id=>({id,test:'a'})),...[...parts.b].map(id=>({id,test:'b'}))]};
 }
 const VERS=[{n:1,name:'Conversational'},{n:2,name:'Conversational with menu'},{n:3,name:'Combo'},{n:4,name:'Module based'},{n:5,name:'Static'}];
-function insExtra(sheets){const out={sus:[],versions:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
+function insExtra(sheets){const out={sus:[],versions:[],hyps:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
   const tbl=(rows,need)=>{if(!rows)return[];const hi=rows.findIndex(r=>need.every(n=>r.some(c=>norm(c).startsWith(n))));if(hi<0)return[];const H=rows[hi].map(norm);const ix=n=>H.findIndex(h=>h.startsWith(n));return rows.slice(hi+1).filter(r=>r.some(c=>String(c||'').trim())).map(r=>k=>String(r[ix(k)]??'').trim())};
   const tv=v=>/^m/i.test(v)?'b':/^c/i.test(v)?'a':null;
   tbl(sheets['sus'],['respondent','test','sus']).forEach(g=>{const sc=parseFloat(g('sus').replace(',','.'));const t=tv(g('test'));if(g('respondent')&&t&&isFinite(sc))out.sus.push({p:g('respondent'),test:t,score:sc})});
   tbl(sheets['versioner'],['respondent','foretr']).forEach(g=>{const nums=v=>(v.match(/[1-5]/g)||[]).map(Number);const t=tv(g('test')),pr=nums(g('foretr'))[0]||null,ng=nums(g('fravalg'));if(!g('respondent')||!t||(!pr&&!ng.length))return;out.versions.push({p:g('respondent'),test:t,pref:pr,neg:ng})});
+  tbl(sheets['hypoteser'],['hypotese','dom']).forEach(g=>{if(g('hypotese'))out.hyps.push({theme:g('tema'),h:g('hypotese'),v:g('dom'),ev:g('belæg'),why:g('begrundelse')})});
   return out}
 async function insImport(file){
   try{const buf=await file.arrayBuffer();const rows=/\.csv$/i.test(file.name)?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf);
     const r=insParse(rows);if(!r.findings.length)throw new Error('Filen indeholdt ingen fund. '+(r.skipped[0]||''));const x=insExtra(rows.sheets);
-    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions};
-    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
+    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions,hyps:x.hyps};
+    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''}${x.hyps.length?`, ${x.hyps.length} hypoteser`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
   }catch(e){INS.msg={ok:false,text:'Filen kunne ikke indlæses: '+(e.message||e),skipped:[]}}
   renderRes();
 }
@@ -1232,10 +1236,16 @@ function renderCmp(all){
     return{t,n,v:[n,n?fmtT(med(dur)):'–',n?(tot/n).toFixed(1).replace('.',','):'–',tot?Math.round(dead/tot*100)+' %':'–',first.length?fmtT(med(first)):'–',n?own:'–']}});
   const H=['Sessioner','Varighed (median)','Klik pr. session','Klik uden funktion','Tid til første klik (median)','Spørgsmål skrevet selv'];
   $('#kpis').innerHTML='';
-  $('#resBody').innerHTML=insBanner()+insAnalysis(all)+`<div class="box"><h2 class="h">Conversational og Module based side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
+  $('#resBody').innerHTML=insBanner()+insAnalysis(all)+insHyps()+`<div class="box"><h2 class="h">Conversational og Module based side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
 }
 /* ---------- Sammenligning: regler for analysen (kører lokalt på enhedens data) ---------- */
 const ANA={minSess:2,deadConfirm:30,minClicks:5};
+function insHyps(){const H=((INS.data||{}).hyps)||[];if(!H.length)return'';
+  const cls=v=>/^ikke/i.test(v)?'no':/^bekræft/i.test(v)?'yes':'part';
+  const cnt={yes:0,part:0,no:0};H.forEach(h=>cnt[cls(h.v)]++);
+  const themes=[...new Set(H.map(h=>h.theme||''))];
+  return`<div class="box hyp"><h2 class="h">Hypoteser</h2><p class="mut" style="font-size:14px;margin:4px 0 4px">${cnt.yes} bekræftet · ${cnt.part} delvist · ${cnt.no} ikke bekræftet. Åbn en hypotese for belæg og begrundelse.</p>
+  ${themes.map(t=>`${t?`<h3 class="ana-h3">${esc(t)}</h3>`:''}${H.filter(h=>(h.theme||'')===t).map(h=>`<details class="hyp-i"><summary><span class="hyp-h">${esc(h.h)}</span><span class="hyp-v ${cls(h.v)}">${esc(h.v)}</span></summary><div class="hyp-b">${h.ev?`<p><span class="mut">Belæg:</span> ${esc(h.ev)}</p>`:''}${h.why?`<p><span class="mut">Begrundelse:</span> ${esc(h.why)}</p>`:''}</div></details>`).join('')}`).join('')}</div>`}
 function insAnalysis(all){
   const D=INS.data||{participants:[],findings:[]};const SUS=D.sus||[],VER=D.versions||[];
   const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
@@ -1264,7 +1274,7 @@ function insAnalysis(all){
   const lead=!decided?'Der er ikke data nok til at sammenligne endnu':cnt.a===cnt.b?`De to løsninger står lige i opgaverne: ${cnt.a} hver`:`${esc(nm(cnt.a>cnt.b?'a':'b'))} klarer sig bedst i flest opgaver: ${Math.max(cnt.a,cnt.b)} mod ${Math.min(cnt.a,cnt.b)}`;
   // grundlag
   const nSess=all.filter(s=>s.ev.some(e=>e&&e.ty==='c')).length;
-  const basis=[nSess?`${nSess} ${nSess===1?'session':'sessioner'} med klik i platformen`:'ingen sessioner med klik',D.findings.length?`${D.findings.length} fund`:null,SUS.length?`SUS for ${SUS.length} respondenter`:null,VER.length?`foretrukken version for ${VER.length}`:null].filter(Boolean);
+  const basis=[nSess?`${nSess} ${nSess===1?'session':'sessioner'} med klik i platformen`:'ingen sessioner med klik',D.findings.length?`${D.findings.length} fund`:null,SUS.length?`SUS for ${SUS.length} respondenter`:null,VER.length?`foretrukken version for ${VER.length}`:null,(D.hyps||[]).length?`${D.hyps.length} hypoteser`:null].filter(Boolean);
   const src=D.source&&D.source.file?` fra ${esc(D.source.file)}`:'';
   // SUS
   const susB=(()=>{if(!SUS.length)return'';const g=t=>SUS.filter(x=>x.test===t).map(x=>x.score);const A=g('a'),B=g('b');const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -1420,7 +1430,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261214155014';
+const BUILD='20261214160227';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
