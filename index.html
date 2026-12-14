@@ -448,7 +448,7 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
 <div id="vRes" class="wrap hide">
   <div class="top">
     <div class="mark"><a href="#" class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none">← Ny test</a>Resultater</div>
-    <details class="dmenu" id="dMenu"><summary class="btn sm" aria-label="Data-menu">Data<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary>
+    <details class="dmenu" id="dMenu"><summary class="btn sm">Menu<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary>
       <div class="dmenu-m" role="menu">
         <p class="dmenu-h">Testdata</p>
         <button type="button" role="menuitem" id="impBtn">Importér data</button>
@@ -1406,7 +1406,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261214140058';
+const BUILD='20261214140501';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
