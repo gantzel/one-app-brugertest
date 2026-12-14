@@ -332,6 +332,17 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .ins-msg{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-left:4px solid #63e65f;margin-bottom:16px}
 .ins-msg.bad{border-left-color:#ff786e}.ins-msg ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
 .ins-src{font-size:13px;margin:0 0 12px}.ins-lnk{border:0;background:none;padding:0;font:inherit;text-decoration:underline;color:inherit;cursor:pointer}
+.dmenu{position:relative}
+.dmenu summary{list-style:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.dmenu summary::-webkit-details-marker{display:none}
+.dmenu[open] summary svg{transform:rotate(180deg)}
+.dmenu-m{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:6px;z-index:60;display:grid}
+.dmenu-m button,.dmenu-m a{display:block;text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;font:inherit;font-size:15px;color:var(--ink);text-decoration:none;cursor:pointer}
+.dmenu-m button:hover,.dmenu-m a:hover,.dmenu-m button:focus-visible,.dmenu-m a:focus-visible{background:var(--bg);outline:none}
+.dmenu-m .danger{color:#c62828}
+.dmenu-h{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:10px 12px 4px}
+.dmenu-m hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.res-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:rgba(0,0,0,.84);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:300;max-width:calc(100% - 32px)}.res-toast.on{opacity:1;transform:translate(-50%,0)}
 .ins-top-box{margin-bottom:24px}
 .ins-ex{background:#fad48e;color:rgba(0,0,0,.8);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;white-space:nowrap}
 .ins-key ol{margin:0;padding-left:20px}.ins-key li{padding:6px 0;line-height:1.4}.ins-key li b{font-weight:500;display:block}.ins-key li .mut{font-size:13px}
@@ -437,7 +448,17 @@ textarea.csv{width:100%;height:160px;margin-top:10px;font:12px/1.4 ui-monospace,
 <div id="vRes" class="wrap hide">
   <div class="top">
     <div class="mark"><a href="#" class="btn sm" style="display:inline-flex;align-items:center;text-decoration:none">← Ny test</a>Resultater</div>
-    <div class="prow"><button class="btn sm" id="impBtn" type="button">Importér data</button><button class="btn sm" id="csvBtn" type="button">Kopiér data som CSV</button><button class="btn sm" id="wipeBtn" type="button">Slet alle data</button><button class="btn sm" id="insImpBtn" type="button">Importér UX insights</button><a class="btn sm" href="ux-insights-skabelon.xlsx" download style="display:inline-flex;align-items:center;text-decoration:none">Hent skabelon</a><input type="file" id="insFile" accept=".xlsx,.csv" hidden></div>
+    <details class="dmenu" id="dMenu"><summary class="btn sm" aria-label="Data-menu">Data<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary>
+      <div class="dmenu-m" role="menu">
+        <p class="dmenu-h">Testdata</p>
+        <button type="button" role="menuitem" id="impBtn">Importér data</button>
+        <button type="button" role="menuitem" id="csvBtn">Kopiér data som CSV</button>
+        <p class="dmenu-h">UX insights</p>
+        <button type="button" role="menuitem" id="insImpBtn">Importér UX insights</button>
+        <a role="menuitem" href="ux-insights-skabelon.xlsx" download>Hent skabelon</a>
+        <hr>
+        <button type="button" role="menuitem" id="wipeBtn" class="danger">Slet alle data</button>
+      </div></details><input type="file" id="insFile" accept=".xlsx,.csv" hidden>
   </div>
   <textarea class="csv hide" id="csvTa" readonly aria-label="CSV-data"></textarea>
   <div class="box hide" id="impBox"><h2 class="h">Importér data fra en anden enhed</h2><p class="mut" style="font-size:14px">Vælg den fil, du delte fra telefonen, eller sæt den kopierede tekst ind.</p><div class="prow" style="margin:12px 0"><input type="file" id="impFile" accept=".json,application/json,text/plain"></div><textarea class="csv" id="impTa" aria-label="Indsæt data" style="height:110px"></textarea><div class="prow" style="margin-top:10px"><button class="btn pri sm" type="button" id="impGo">Importér</button><button class="btn sm" type="button" id="impX">Luk</button></div><p class="note" id="impMsg"></p></div>
@@ -1351,6 +1372,9 @@ $('#wipeNo').onclick=()=>$('#wipeOv').classList.add('hide');
 $('#wipeOv').addEventListener('click',e=>{if(e.target.id==='wipeOv')$('#wipeOv').classList.add('hide')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#wipeOv').classList.add('hide')});
 let wipeId=null;
+function resToast(t){let el=document.getElementById('resToast');if(!el){el=document.createElement('div');el.id='resToast';el.className='res-toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),3000)}
+document.addEventListener('click',e=>{const m=document.getElementById('dMenu');if(m&&m.open&&(!m.contains(e.target)||e.target.closest('.dmenu-m [role=menuitem]')))m.open=false});
+document.addEventListener('keydown',e=>{const m=document.getElementById('dMenu');if(e.key==='Escape'&&m&&m.open){m.open=false;m.querySelector('summary').focus()}});
 $('#insImpBtn').onclick=()=>$('#insFile').click();$('#insFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)insImport(f)};
 document.addEventListener('click',e=>{document.querySelectorAll('details.more[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('[data-del]'))d.open=false})});
 $('#wipeYes').onclick=async()=>{if(wipeId){const id=wipeId;wipeId=null;delete local[id];saveNow();remote.delete(id);$('#wipeOv').classList.add('hide');renderRes();homeInfo();if(db){try{await db.collection('sessions').doc(id).delete()}catch(err){}}return}const ids=[...Object.keys(local),...remote.keys()];Object.keys(local).forEach(k=>delete local[k]);saveNow();remote.clear();$('#wipeOv').classList.add('hide');confirmDel=null;renderRes();homeInfo();if(db){for(const id of ids){try{await db.collection('sessions').doc(id).delete()}catch(err){}}}};
@@ -1360,7 +1384,7 @@ $('#csvBtn').addEventListener('click',async()=>{
   const rows=[['session','test','deltager','opgave','tid_s','type','skaerm','x','y','element','ingen_funktion','tekst']];
   allSessions().forEach(s=>s.ev.filter(e=>e&&['c','a','o','r','w','x'].includes(e.ty)).forEach(e=>rows.push([s.id,tName(tvOf(s)),s.p,e.o||'',((+e.t||0)/1000).toFixed(1),{c:'klik',a:'spoergsmaal',o:'opgave',r:'nulstil'}[e.ty]||e.ty,SCREENS[e.s]||e.s||'',e.x??'',e.y??'',e.el||'',e.ty==='c'?(+e.d?'ja':'nej'):'',e.tx||''])));
   const txt=rows.map(r=>r.map(q).join(';')).join('\n');const b=$('#csvBtn');
-  try{await navigator.clipboard.writeText(txt);b.textContent='Kopieret ✓';setTimeout(()=>b.textContent='Kopiér data som CSV',2000)}catch(err){const ta=$('#csvTa');ta.value=txt;ta.classList.remove('hide');ta.select()}
+  try{await navigator.clipboard.writeText(txt);resToast('Data er kopieret som CSV. Sæt dem ind i Excel.')}catch(err){const ta=$('#csvTa');ta.value=txt;ta.classList.remove('hide');ta.select()}
 });
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 $('#shareBtn').addEventListener('click',async()=>{
@@ -1382,7 +1406,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261211092706';
+const BUILD='20261214140058';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
