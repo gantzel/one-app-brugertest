@@ -318,7 +318,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .ana-lead{font-size:18px;margin:4px 0 16px}.ana-g{display:grid}
 .ana-r{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) 140px;gap:12px 20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
 .ana-hd{border-top:0;font-size:13px;color:var(--mut);padding-top:0}
-.ana-task b{font-weight:500}.ana-vm{display:none}
+.ana-task b{font-weight:500}.ana-vm{display:none;text-align:right}
 .ana-c{display:grid;gap:2px;font-size:14px;line-height:1.45}.ana-tn{display:none}
 .ana-vd,.ana-hd span:last-child{text-align:right}
 @media(max-width:700px){.ana-hd{display:none}.ana-r{grid-template-columns:1fr 1fr}.ana-task{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}.ana-vm{display:block}.ana-vd{display:none}.ana-tn{display:block;font-weight:500}}
@@ -328,6 +328,9 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .ana-v.tie{background:var(--bg)}
 .ana-h3{font-size:16px;font-weight:500;margin:24px 0 4px}
 .ana-conf{list-style:none;padding:0;margin:0}.ana-conf li{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:2px}.ana-conf b{font-weight:500}.ana-conf .mut{font-size:14px}
+.ana-src{font-size:13px;margin:2px 0 0}.ana-basis{display:block;font-size:12px;margin-top:4px}.ana-best td{font-weight:500}
+.sus-r{display:grid;grid-template-columns:160px 90px 1fr;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.sus-r b{font-weight:500}.sus-bar{grid-column:1/-1;position:relative;height:8px;background:var(--bg);border-radius:4px}.sus-bar i{position:absolute;left:0;top:0;bottom:0;background:#63e65f;border-radius:4px}.sus-bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink,#000)}
+@media(max-width:700px){.sus-r{grid-template-columns:1fr 1fr}.sus-r .mut{grid-column:1/-1}}
 .ana-how{margin-top:16px}.ana-how ul{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.ana-how li{margin:4px 0}
 .ins-msg{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-left:4px solid #63e65f;margin-bottom:16px}
 .ins-msg.bad{border-left-color:#ff786e}.ins-msg ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
@@ -855,12 +858,14 @@ async function readXlsx(buf){
   const wb=await get('xl/workbook.xml'),rels=await get('xl/_rels/workbook.xml.rels');const P=new DOMParser();
   const wd=P.parseFromString(wb,'application/xml'),rd=P.parseFromString(rels,'application/xml');
   const sheets=[...wd.getElementsByTagName('sheet')];const pick=sheets.find(s=>/^(findings|fund)$/i.test(s.getAttribute('name')))||sheets[0];
-  const rid=pick.getAttribute('r:id')||pick.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
-  const rel=[...rd.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);let tgt=rel.getAttribute('Target').replace(/^\//,'');if(!tgt.startsWith('xl/'))tgt='xl/'+tgt;
   const ssx=await get('xl/sharedStrings.xml');const ss=ssx?[...P.parseFromString(ssx,'application/xml').getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const readSheet=async sh=>{const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  const rel=[...rd.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);let tgt=rel.getAttribute('Target').replace(/^\//,'');if(!tgt.startsWith('xl/'))tgt='xl/'+tgt;
   const sd=P.parseFromString(await get(tgt),'application/xml');const rows=[];
   for(const r of sd.getElementsByTagName('row')){const row=[];for(const c of r.getElementsByTagName('c')){const ref=c.getAttribute('r')||'';const col=ref.replace(/\d+/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;const t=c.getAttribute('t');const v=c.getElementsByTagName('v')[0];let val='';
       if(t==='s')val=ss[+v.textContent]||'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else val=v?v.textContent:'';row[col<0?row.length:col]=val}rows.push([...row].map(x=>x==null?'':String(x)))}
+  return rows};
+  const rows=await readSheet(pick);rows.sheets={};for(const sh of sheets)rows.sheets[sh.getAttribute('name').trim().toLowerCase()]=sh===pick?rows:await readSheet(sh);
   return rows;
 }
 function readCsv(txt){txt=txt.replace(/^﻿/,'');const sep=(txt.split('\n')[0].match(/;/g)||[]).length>(txt.split('\n')[0].match(/,/g)||[]).length?';':',';const rows=[];let row=[],f='',q=false;
@@ -884,11 +889,18 @@ function insParse(rows){
     findings.push({id:'i'+line,test:tv,task:tk?'t'+tk[0]:undefined,kind,title,screen,participants:ps,observation:g('obs'),quotes:g('quote')?[{p:g('qp')||ps[0],text:g('quote').replace(/^["“”]+|["“”]+$/g,'')}]:[],rec:g('rec')})});
   return{findings,skipped,participants:[...[...parts.a].map(id=>({id,test:'a'})),...[...parts.b].map(id=>({id,test:'b'}))]};
 }
+const VERS=[{n:1,name:'Conversational'},{n:2,name:'Conversational with menu'},{n:3,name:'Combo'},{n:4,name:'Module based'},{n:5,name:'Static'}];
+function insExtra(sheets){const out={sus:[],versions:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
+  const tbl=(rows,need)=>{if(!rows)return[];const hi=rows.findIndex(r=>need.every(n=>r.some(c=>norm(c).startsWith(n))));if(hi<0)return[];const H=rows[hi].map(norm);const ix=n=>H.findIndex(h=>h.startsWith(n));return rows.slice(hi+1).filter(r=>r.some(c=>String(c||'').trim())).map(r=>k=>String(r[ix(k)]??'').trim())};
+  const tv=v=>/^m/i.test(v)?'b':/^c/i.test(v)?'a':null;
+  tbl(sheets['sus'],['respondent','test','sus']).forEach(g=>{const sc=parseFloat(g('sus').replace(',','.'));const t=tv(g('test'));if(g('respondent')&&t&&isFinite(sc))out.sus.push({p:g('respondent'),test:t,score:sc})});
+  tbl(sheets['versioner'],['respondent','foretr']).forEach(g=>{const nums=v=>(v.match(/[1-5]/g)||[]).map(Number);const t=tv(g('test')),pr=nums(g('foretr'))[0]||null,ng=nums(g('fravalg'));if(!g('respondent')||!t||(!pr&&!ng.length))return;out.versions.push({p:g('respondent'),test:t,pref:pr,neg:ng})});
+  return out}
 async function insImport(file){
   try{const buf=await file.arrayBuffer();const rows=/\.csv$/i.test(file.name)?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf);
-    const r=insParse(rows);if(!r.findings.length)throw new Error('Filen indeholdt ingen fund. '+(r.skipped[0]||''));
-    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings};
-    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund indlæst fra ${file.name}.`,skipped:r.skipped};
+    const r=insParse(rows);if(!r.findings.length)throw new Error('Filen indeholdt ingen fund. '+(r.skipped[0]||''));const x=insExtra(rows.sheets);
+    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions};
+    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
   }catch(e){INS.msg={ok:false,text:'Filen kunne ikke indlæses: '+(e.message||e),skipped:[]}}
   renderRes();
 }
@@ -1216,39 +1228,58 @@ function renderCmp(all){
 /* ---------- Sammenligning: regler for analysen (kører lokalt på enhedens data) ---------- */
 const ANA={minSess:2,deadConfirm:30,minClicks:5};
 function insAnalysis(all){
-  const D=INS.data||{participants:[],findings:[]};
+  const D=INS.data||{participants:[],findings:[]};const SUS=D.sus||[],VER=D.versions||[];
   const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+  const dk=(v,d=1)=>(Math.round(v*10**d)/10**d).toString().replace('.',',');
   const nP=t=>insParts(D,t,all.filter(s=>tvOf(s)===t)).length;
   const stat=(task,t)=>{const ss=all.filter(s=>tvOf(s)===t);const per=ss.map(s=>s.ev.filter(e=>e&&e.ty==='c'&&e.o===task.name)).filter(c=>c.length);
     const cl=per.flat(),dead=cl.filter(e=>+e.d).length;const span=per.map(c=>(+c[c.length-1].t)-(+c[0].t));
     const F=D.findings.filter(f=>f.test===t&&f.task===task.id);const n=nP(t)||1;
     const iss=F.filter(f=>f.kind==='issue'),pos=F.filter(f=>f.kind==='positive');
-    return{n:per.length,dead:cl.length?Math.round(dead/cl.length*100):null,time:span.length?med(span):null,
-      issW:iss.reduce((a,f)=>a+f.participants.length/n,0),iss:iss.length,pos:pos.length,hasF:F.length>0}};
+    const reach=L=>new Set(L.flatMap(f=>f.participants)).size/n;
+    return{n:per.length,np:nP(t),dead:cl.length?Math.round(dead/cl.length*100):null,time:span.length?med(span):null,
+      issR:reach(iss),posR:reach(pos),iss:iss.length,pos:pos.length,hasF:F.length>0}};
   const rows=TASKS.map(task=>{const A=stat(task,'a'),B=stat(task,'b');let wa=0,wb=0;const cmp=(x,y,lowGood=true,tol=0)=>{if(x==null||y==null)return;if(Math.abs(x-y)<=tol)return;((x<y)===lowGood)?wa++:wb++};
-    const enough=A.n>=ANA.minSess&&B.n>=ANA.minSess;
-    if(enough){cmp(A.dead,B.dead,true,5);cmp(A.time,B.time,true,Math.max(1500,0.15*Math.max(A.time||0,B.time||0)))}
-    if(enough&&(A.hasF||B.hasF)){cmp(A.issW,B.issW,true,0.2);cmp(A.pos,B.pos,false)}
-    const any=enough;const v=!any?'none':wa>wb?'a':wb>wa?'b':'tie';
-    return{task,A,B,v,wa,wb}});
+    const meas=A.n>=ANA.minSess&&B.n>=ANA.minSess,fund=A.hasF&&B.hasF;
+    if(meas){cmp(A.dead,B.dead,true,5);cmp(A.time,B.time,true,Math.max(1500,0.15*Math.max(A.time||0,B.time||0)))}
+    if(fund){cmp(A.issR,B.issR,true,0.15);cmp(A.posR,B.posR,false,0.15)}
+    const v=!(meas||fund)?'none':wa>wb?'a':wb>wa?'b':'tie';
+    return{task,A,B,v,wa,wb,basis:meas&&fund?'Målinger og fund':meas?'Målinger':fund?'Fund':''}});
   const nm=t=>(TESTS.find(x=>x.id===t)||{}).name;
   const cnt={a:0,b:0,tie:0,none:0};rows.forEach(r=>cnt[r.v]++);
-  const cell=(s,t)=>`<div class="ana-c"><span class="ana-tn">${esc(nm(t))}</span><span class="mut">${s.n} ${s.n===1?'session':'sessioner'}</span>${s.n?`<span>${s.dead!=null?s.dead+' % uden funktion':'–'}</span><span>${s.time!=null?fmtT(s.time)+' i opgaven':'–'}</span>`:''}<span>${s.iss} ${s.iss===1?'forbedring':'forbedringer'} · ${s.pos} ${s.pos===1?'styrke':'styrker'}</span></div>`;
-  const verdict=r=>r.v==='none'?'<span class="mut">For lidt data</span>':r.v==='tie'?'<span class="ana-v tie">Uafgjort</span>':`<span class="ana-v">${esc(nm(r.v))}</span>`;
-  // findings bekræftet af målinger
+  const pct=v=>Math.round(v*100)+' %';
+  const cell=(s,t)=>`<div class="ana-c"><span class="ana-tn">${esc(nm(t))}</span>${s.n?`<span class="mut">${s.n} ${s.n===1?'session':'sessioner'}</span><span>${s.dead!=null?s.dead+' % uden funktion':'–'}</span><span>${s.time!=null?fmtT(s.time)+' i opgaven':'–'}</span>`:''}${s.hasF?`<span>Problemer hos ${pct(s.issR)} · styrker hos ${pct(s.posR)}</span><span class="mut">${s.iss} ${s.iss===1?'forbedring':'forbedringer'} · ${s.pos} ${s.pos===1?'styrke':'styrker'}</span>`:(s.n?'':'<span class="mut">Ingen data</span>')}</div>`;
+  const verdict=r=>r.v==='none'?'<span class="mut">For lidt data</span>':(r.v==='tie'?'<span class="ana-v tie">Uafgjort</span>':`<span class="ana-v">${esc(nm(r.v))}</span>`)+`<span class="mut ana-basis">${r.basis}</span>`;
   const conf=D.findings.filter(f=>f.kind==='issue'&&f.screen).map(f=>{const cl=all.filter(s=>tvOf(s)===f.test).flatMap(s=>s.ev.filter(e=>e&&e.ty==='c'&&e.s===f.screen));const d=cl.filter(e=>+e.d).length;return{f,n:cl.length,pct:cl.length?Math.round(d/cl.length*100):0}}).filter(x=>x.n>=ANA.minClicks&&x.pct>=ANA.deadConfirm).sort((a,b)=>b.pct-a.pct);
-  const lead=cnt.a===cnt.b?`De to løsninger står lige: ${cnt.a} opgaver hver`:`${esc(nm(cnt.a>cnt.b?'a':'b'))} klarer sig bedst i flest opgaver: ${Math.max(cnt.a,cnt.b)} mod ${Math.min(cnt.a,cnt.b)}`;
+  const decided=cnt.a+cnt.b+cnt.tie;
+  const lead=!decided?'Der er ikke data nok til at sammenligne endnu':cnt.a===cnt.b?`De to løsninger står lige i opgaverne: ${cnt.a} hver`:`${esc(nm(cnt.a>cnt.b?'a':'b'))} klarer sig bedst i flest opgaver: ${Math.max(cnt.a,cnt.b)} mod ${Math.min(cnt.a,cnt.b)}`;
+  // grundlag
+  const nSess=all.filter(s=>s.ev.some(e=>e&&e.ty==='c')).length;
+  const basis=[nSess?`${nSess} ${nSess===1?'session':'sessioner'} med klik i platformen`:'ingen sessioner med klik',D.findings.length?`${D.findings.length} fund`:null,SUS.length?`SUS for ${SUS.length} respondenter`:null,VER.length?`foretrukken version for ${VER.length}`:null].filter(Boolean);
+  const src=D.source&&D.source.file?` fra ${esc(D.source.file)}`:'';
+  // SUS
+  const susB=(()=>{if(!SUS.length)return'';const g=t=>SUS.filter(x=>x.test===t).map(x=>x.score);const A=g('a'),B=g('b');const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+    const row=(t,a)=>a.length?`<div class="sus-r"><b>${esc(nm(t))}</b><span>Snit <b>${dk(mean(a))}</b></span><span class="mut">Median ${dk(med(a))} · ${a.length} ${a.length===1?'respondent':'respondenter'} · laveste ${dk(Math.min(...a))}</span><span class="sus-bar"><i style="width:${mean(a)}%"></i><em style="left:68%"></em></span></div>`:'';
+    const diff=A.length&&B.length?mean(A)-mean(B):null;
+    const txt=diff==null?'':Math.abs(diff)<10?`Forskellen er ${dk(Math.abs(diff))} point. Under 10 point regnes ikke som en klar forskel med så få respondenter.`:`${esc(nm(diff>0?'a':'b'))} scorer ${dk(Math.abs(diff))} point højere.`;
+    return`<h3 class="ana-h3">Oplevelse (SUS)</h3><p class="mut" style="font-size:14px;margin-bottom:8px">0–100. Gennemsnittet for SUS er 68 (stregen). ${txt}</p>${row('a',A)}${row('b',B)}`})();
+  // versioner
+  const verB=(()=>{if(!VER.length)return'';const c=VERS.map(v=>({...v,pref:VER.filter(x=>x.pref===v.n).map(x=>x.p),neg:VER.filter(x=>x.neg.includes(v.n)).map(x=>x.p)}));
+    const best=[...c].sort((x,y)=>(y.pref.length-x.pref.length)||(x.neg.length-y.neg.length))[0];
+    return`<h3 class="ana-h3">Foretrukken version af Mit YouSee</h3><p class="mut" style="font-size:14px;margin-bottom:8px">Flest foretrækker version ${best.n} ${esc(best.name)}: ${best.pref.length} af ${VER.length}${best.neg.length?`, ${best.neg.length} fravælger den`:''}.</p>
+    <table class="cmp ana-t"><thead><tr><th>Version</th><th>Foretrækker</th><th>Fravælger</th></tr></thead><tbody>${c.map(v=>`<tr${v===best?' class="ana-best"':''}><td>${v.n} ${esc(v.name)}</td><td>${v.pref.length}${v.pref.length?` <span class="mut">(${v.pref.map(esc).join(', ')})</span>`:''}</td><td>${v.neg.length}${v.neg.length?` <span class="mut">(${v.neg.map(esc).join(', ')})</span>`:''}</td></tr>`).join('')}</tbody></table>`})();
   return `<div class="box ana"><h2 class="h">Hvilken løsning klarer sig bedst?</h2>
-  <p class="ana-lead">${lead}${cnt.tie?`, ${cnt.tie} uafgjort`:''}${cnt.none?`, ${cnt.none} med for lidt data`:''}.</p>
+  <p class="mut ana-src">Baseret på: ${basis.map(esc).join(' · ')}${src}</p>
+  <p class="ana-lead">${lead}${cnt.tie?`, ${cnt.tie} uafgjort`:''}${cnt.none&&decided?`, ${cnt.none} med for lidt data`:''}.</p>
   <div class="ana-g"><div class="ana-r ana-hd"><span>Opgave</span>${TESTS.map(t=>`<span>${esc(t.name)}</span>`).join('')}<span>Bedst</span></div>${rows.map(r=>`<div class="ana-r"><div class="ana-task"><b>${esc(r.task.name)}</b><span class="ana-vm">${verdict(r)}</span></div>${cell(r.A,'a')}${cell(r.B,'b')}<div class="ana-vd">${verdict(r)}</div></div>`).join('')}</div>
-  ${conf.length?`<h3 class="ana-h3">Bekræftet af begge kilder</h3><p class="mut" style="font-size:14px;margin-bottom:8px">Forbedringer, hvor målingerne også viser mange klik uden funktion på samme skærm. Her er grundlaget for en ændring stærkest.</p><ul class="ana-conf">${conf.map(x=>`<li><b>${esc(x.f.title)}</b><span class="mut">${esc(nm(x.f.test))} · ${esc(scrLabel(x.f.screen))} · ${x.pct} % af ${x.n} klik uden funktion · set hos ${x.f.participants.length} af ${nP(x.f.test)}</span></li>`).join('')}</ul>`:''}
+  ${susB}${verB}
+  ${conf.length?`<h3 class="ana-h3">Bekræftet af begge kilder</h3><p class="mut" style="font-size:14px;margin-bottom:8px">Forbedringer, hvor målingerne også viser mange klik uden funktion på samme skærm. Her er grundlaget for en ændring stærkest.</p><ul class="ana-conf">${conf.map(x=>`<li><b>${esc(x.f.title)}</b><span class="mut">${esc(nm(x.f.test))} · ${esc(scrLabel(x.f.screen))} · ${x.pct} % af ${x.n} klik uden funktion</span></li>`).join('')}</ul>`:''}
   <details class="ana-how"><summary>Sådan er det regnet</summary><ul>
-   <li>Hver opgave sammenlignes på fire ting: andel klik uden funktion, tid brugt i opgaven (median), hvor mange deltagere forbedringerne ramte, og antal styrker.</li>
-   <li>Den løsning, der er bedst på flest af de fire, vinder opgaven. Er de lige, eller er forskellen lille, står der uafgjort.</li>
-   <li>En opgave bliver kun afgjort, når begge løsninger har mindst ${ANA.minSess} sessioner med klik i opgaven. Ellers står der "For lidt data". Små forskelle tæller ikke: under 5 procentpoint for klik uden funktion og under 15 % for tid.</li>
-   <li>"Bekræftet af begge kilder" kræver mindst ${ANA.minClicks} klik på skærmen, og at mindst ${ANA.deadConfirm} % af dem var uden funktion.</li>
-   <li>Det er faste regler, ikke en vurdering. Med få deltagere er det en retning, ikke et statistisk bevis.</li></ul></details>
-  ${D.source&&D.source.synthetic?'<p class="mut" style="font-size:13px;margin-top:12px">Findings er eksempeldata.</p>':''}</div>`;
+   <li><b>Målinger</b> (klik i platformen): andel klik uden funktion og tid i opgaven (median). Tæller kun, når begge løsninger har mindst ${ANA.minSess} sessioner med klik i opgaven. Under 5 procentpoint for klik uden funktion og under 15 % for tid tæller ikke.</li>
+   <li><b>Fund</b> (fra den importerede fil): hvor stor en andel af testens respondenter der havde et problem i opgaven, og hvor stor en andel der havde en styrke. Forskelle under 15 procentpoint tæller ikke.</li>
+   <li>Den løsning, der er bedst på flest af de punkter, der er data til, vinder opgaven. Under "Bedst" står, hvad afgørelsen bygger på.</li>
+   <li>SUS og foretrukken version indgår ikke i opgaveafgørelsen, men vises for sig, fordi de handler om hele løsningen.</li>
+   <li>Det er faste regler, ikke en vurdering. Med 4–5 respondenter pr. test er det en retning, ikke et statistisk bevis.</li></ul></details></div>`;
 }
 /* ---------- afspiller ---------- */
 let RP=null;
@@ -1380,7 +1411,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261214153637';
+const BUILD='20261214154322';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
