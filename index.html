@@ -339,6 +339,14 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .hyp-i{border-top:1px solid var(--line)}.hyp-i summary{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 0;cursor:pointer;list-style:none}.hyp-i summary::-webkit-details-marker{display:none}.hyp-h{font-weight:500;color:var(--ink)}
 .hyp-v{flex:none;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:500;white-space:nowrap;max-width:50%;white-space:normal;text-align:center}.hyp-v.yes{background:#63e65f;color:rgba(0,0,0,.8)}.hyp-v.part{background:#fad48e;color:rgba(0,0,0,.8)}.hyp-v.no{background:#ffafa3;color:rgba(0,0,0,.8)}
 .hyp-b{padding:0 0 14px;font-size:14px;line-height:1.5;display:grid;gap:6px}.hyp-b p{margin:0}
+.sus-scale{margin-top:20px;padding:18px 0 4px;border-top:1px solid var(--line)}.sus-sh{font-weight:500;margin:0 0 2px}.sus-leg{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 2px}.sus-leg.a{background:#2b6cff}.sus-leg.b{background:#111}
+.sus-track{position:relative;height:18px;border-radius:9px;overflow:visible;margin:0 2px}.sus-z{position:absolute;top:0;bottom:0}.sus-z:first-child{border-radius:9px 0 0 9px}.sus-z:nth-child(7){border-radius:0 9px 9px 0}
+.sus-avg{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:var(--ink,#000)}.sus-avg span{position:absolute;top:-16px;left:5px;font-size:11px;font-style:normal;color:var(--mut,#666)}
+.sus-dot{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}.sus-dot.a{background:#2b6cff}.sus-dot.b{background:#111}
+.sus-mk{position:absolute;bottom:22px;width:0}.sus-mk::after{content:'';position:absolute;left:-6px;top:100%;border:6px solid transparent}.sus-mk.a::after{border-top-color:#2b6cff}.sus-mk.b::after{border-top-color:#111}.sus-mk span{position:absolute;bottom:0;white-space:nowrap;font-size:12px;font-weight:500;border-radius:999px;padding:2px 8px;color:#fff}.sus-mk.lo span{right:-10px}.sus-mk.hi span{left:-10px}.sus-ax68{font-weight:500;color:var(--ink,#000)}.sus-mk.a span{background:#2b6cff}.sus-mk.b span{background:#111}
+.sus-lab{position:relative;height:40px;margin:8px 2px 0}.sus-lab div{position:absolute;top:0;text-align:center;font-size:11px;line-height:1.25;display:flex;flex-direction:column;align-items:center;overflow:hidden}.sus-lab b{font-weight:500}.sus-lab span{color:var(--mut,#666)}
+.sus-ax{position:relative;height:16px;margin:2px 2px 0;font-size:11px;color:var(--mut,#666)}.sus-ax span{position:absolute;transform:translateX(-50%)}.sus-ax .ax0{transform:none}.sus-ax .ax100{transform:translateX(-100%)}
+@media(max-width:700px){.sus-mk.hi span{left:auto;right:-10px;bottom:26px}.sus-scale p.mut{margin-bottom:64px!important}.sus-lab{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px}.sus-lab div{position:static;width:auto!important;flex-direction:row;gap:6px;justify-content:flex-start}}
 .ana-how{margin-top:16px}.ana-how ul{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.ana-how li{margin:4px 0}
 .ins-msg{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-left:4px solid #63e65f;margin-bottom:16px}
 .ins-msg.bad{border-left-color:#ff786e}.ins-msg ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
@@ -1285,7 +1293,18 @@ function insAnalysis(all){
     const row=(t,a)=>a.length?`<div class="sus-r"><b>${esc(nm(t))}</b><span>Snit <b>${dk(mean(a))}</b></span><span class="mut">Median ${dk(med(a))} · ${a.length} ${a.length===1?'respondent':'respondenter'} · laveste ${dk(Math.min(...a))}</span><span class="sus-bar"><i style="width:${mean(a)}%"></i><em style="left:68%"></em></span></div>`:'';
     const diff=A.length&&B.length?mean(A)-mean(B):null;
     const txt=diff==null?'':Math.abs(diff)<10?`Forskellen er ${dk(Math.abs(diff))} point. Under 10 point regnes ikke som en klar forskel med så få respondenter.`:`${esc(nm(diff>0?'a':'b'))} scorer ${dk(Math.abs(diff))} point højere.`;
-    return`<h3 class="ana-h3">Oplevelse (SUS)</h3><p class="mut" style="font-size:14px;margin-bottom:8px">0–100. Gennemsnittet for SUS er 68 (stregen). ${txt}</p>${row('a',A)}${row('b',B)}`})();
+    const ADJ=[['Værst tænkelige',12.5],['Elendig',20.3],['Dårlig',35.7],['OK',50.9],['God',71.4],['Fremragende',85.5],['Bedst tænkelige',90.9]];
+    const cols=['#e5484d','#f07b52','#f5a35a','#f6cf6a','#b5dd6a','#6fd16a','#2fb36a'];
+    const bnd=ADJ.map((x,i)=>[i?(ADJ[i-1][1]+x[1])/2:0,i<ADJ.length-1?(x[1]+ADJ[i+1][1])/2:100]);
+    const mA=A.length?mean(A):null,mB=B.length?mean(B):null;const adjOf=v=>{const i=bnd.findIndex(b=>v>=b[0]&&v<b[1]);return ADJ[i<0?ADJ.length-1:i][0]};
+    const lo=mA!=null&&mB!=null?(mA<=mB?'a':'b'):null;const mk=(v,t,cls)=>v==null?'':`<div class="sus-mk ${cls}${lo===cls?' lo':' hi'}" style="left:${v}%"><span>${esc(nm(t))} ${dk(v)}</span></div>`;
+    const dots=SUS.map(x=>`<i class="sus-dot ${x.test}" style="left:${x.score}%" title="${esc(x.p)}: ${dk(x.score)}"></i>`).join('');
+    const scale=`<div class="sus-scale"><p class="sus-sh">Officiel SUS-skala</p><p class="mut" style="font-size:13px;margin:0 0 34px">Adjektivskala fra Bangor, Kortum &amp; Miller (2009). Hvert felt dækker scorerne nærmest den gennemsnitlige SUS-score for adjektivet. Stregen ved 68 er gennemsnittet for SUS.</p>
+    <div class="sus-track">${bnd.map((b,i)=>`<div class="sus-z" style="left:${b[0]}%;width:${b[1]-b[0]}%;background:${cols[i]}"></div>`).join('')}<em class="sus-avg" style="left:68%"></em>${dots}${mk(mA,'a','a')}${mk(mB,'b','b')}</div>
+    <div class="sus-lab">${ADJ.map((x,i)=>`<div style="left:${bnd[i][0]}%;width:${bnd[i][1]-bnd[i][0]}%"><b>${x[0]}</b><span>${dk(x[1])}</span></div>`).join('')}</div>
+    <div class="sus-ax">${[0,25,50,100].map(v=>`<span class="ax${v}" style="left:${v}%">${v}</span>`).join('')}<span class="sus-ax68" style="left:68%">68 gns.</span></div>
+    <p style="font-size:14px;margin:14px 0 0">${[['a',mA],['b',mB]].filter(x=>x[1]!=null).map(([t,v])=>`<b>${esc(nm(t))}</b> ${dk(v)} = ${adjOf(v)}`).join(' · ')}. Prikkerne er de enkelte respondenter: <i class="sus-leg a"></i> Conversational, <i class="sus-leg b"></i> Module based.</p></div>`;
+    return`<h3 class="ana-h3">Oplevelse (SUS)</h3><p class="mut" style="font-size:14px;margin-bottom:8px">0–100. Gennemsnittet for SUS er 68 (stregen). ${txt}</p>${row('a',A)}${row('b',B)}${scale}`})();
   // versioner
   const verB=(()=>{if(!VER.length)return'';const c=VERS.map(v=>({...v,pref:VER.filter(x=>x.pref===v.n).map(x=>x.p),neg:VER.filter(x=>x.neg.includes(v.n)).map(x=>x.p)}));
     const best=[...c].sort((x,y)=>(y.pref.length-x.pref.length)||(x.neg.length-y.neg.length))[0];
@@ -1434,7 +1453,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261216103238';
+const BUILD='20261216104521';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
