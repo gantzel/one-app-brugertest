@@ -302,6 +302,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 #insBox[open] .ins-tog .ins-chev{transform:rotate(180deg)}
 .ins-inner{margin-top:20px}
 .ins-grid{display:grid;gap:24px}
+.ins-obs{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.ins-obs summary{cursor:pointer;font-weight:500;font-size:15px;padding:4px 0}.ins-obs summary .mut{font-weight:400;font-size:14px;margin-left:6px}.ins-obs ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.ins-obs li{display:grid;grid-template-columns:104px 1fr;gap:12px;font-size:14px;line-height:1.45}.ins-obs li b{font-weight:500}.obs-k{justify-self:start;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;height:fit-content;color:rgba(0,0,0,.8)}.obs-k.pos{background:#63e65f}.obs-k.neg{background:#ffafa3}.obs-k.obs{background:#a8daff}
 .ins-task{padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}.ins-th{font-size:18px;font-weight:500;margin:0 0 12px}
 .ins-extra{display:grid;gap:24px;margin-bottom:4px}@media(min-width:760px){.ins-extra{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
 .ins-sus{display:flex;flex-wrap:wrap;gap:8px}.ins-chip{background:var(--bg);border-radius:999px;padding:4px 12px;font-size:14px}.ins-chip b{font-weight:500;margin-left:4px}.ins-chip.low{box-shadow:inset 0 0 0 1.5px var(--warn)}
@@ -897,18 +898,19 @@ function insParse(rows){
   return{findings,skipped,participants:[...[...parts.a].map(id=>({id,test:'a'})),...[...parts.b].map(id=>({id,test:'b'}))]};
 }
 const VERS=[{n:1,name:'Conversational'},{n:2,name:'Conversational with menu'},{n:3,name:'Combo'},{n:4,name:'Module based'},{n:5,name:'Static'}];
-function insExtra(sheets){const out={sus:[],versions:[],hyps:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
+function insExtra(sheets){const out={sus:[],versions:[],hyps:[],obs:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
   const tbl=(rows,need)=>{if(!rows)return[];const hi=rows.findIndex(r=>need.every(n=>r.some(c=>norm(c).startsWith(n))));if(hi<0)return[];const H=rows[hi].map(norm);const ix=n=>H.findIndex(h=>h.startsWith(n));return rows.slice(hi+1).filter(r=>r.some(c=>String(c||'').trim())).map(r=>k=>String(r[ix(k)]??'').trim())};
   const tv=v=>/^m/i.test(v)?'b':/^c/i.test(v)?'a':null;
   tbl(sheets['sus'],['respondent','test','sus']).forEach(g=>{const sc=parseFloat(g('sus').replace(',','.'));const t=tv(g('test'));if(g('respondent')&&t&&isFinite(sc))out.sus.push({p:g('respondent'),test:t,score:sc})});
   tbl(sheets['versioner'],['respondent','foretr']).forEach(g=>{const nums=v=>(v.match(/[1-5]/g)||[]).map(Number);const t=tv(g('test')),pr=nums(g('foretr'))[0]||null,ng=nums(g('fravalg'));if(!g('respondent')||!t||(!pr&&!ng.length))return;out.versions.push({p:g('respondent'),test:t,pref:pr,neg:ng})});
+  tbl(sheets['observationer'],['respondent','test','opgave','observation']).forEach(g=>{const t=tv(g('test')),n=(g('opgave').match(/[1-6]/)||[])[0],ty=g('type').toLowerCase();if(!g('observation')||!t)return;out.obs.push({p:g('respondent'),test:t,task:n?'t'+n:undefined,kind:/^st|^pos/.test(ty)?'pos':/^sv|^neg|^w/.test(ty)?'neg':'obs',text:g('observation')})});
   tbl(sheets['hypoteser'],['hypotese','dom']).forEach(g=>{if(g('hypotese'))out.hyps.push({theme:g('tema'),h:g('hypotese'),v:g('dom'),ev:g('belæg'),why:g('begrundelse')})});
   return out}
 async function insImport(file){
   try{const buf=await file.arrayBuffer();const rows=/\.csv$/i.test(file.name)?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf);
     const r=insParse(rows);if(!r.findings.length)throw new Error('Filen indeholdt ingen fund. '+(r.skipped[0]||''));const x=insExtra(rows.sheets);
-    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions,hyps:x.hyps};
-    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''}${x.hyps.length?`, ${x.hyps.length} hypoteser`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
+    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions,hyps:x.hyps,obs:x.obs};
+    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''}${x.obs.length?`, ${x.obs.length} observationer`:''}${x.hyps.length?`, ${x.hyps.length} hypoteser`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
   }catch(e){INS.msg={ok:false,text:'Filen kunne ikke indlæses: '+(e.message||e),skipped:[]}}
   renderRes();
 }
@@ -923,6 +925,8 @@ const KIND={issue:{l:'Forbedring',c:'ins-iss'},positive:{l:'Styrke',c:'ins-pos'}
 const CHEV='<svg class="ins-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 loadInsights().then(d=>{INS.data=d;if(view==='res')renderRes()}).catch(()=>{});
 function insParts(D,t,ss){const ids=D.participants.filter(p=>p.test===t).map(p=>p.id);if(!(D.source||{}).synthetic)(ss||[]).forEach(s=>{if(s.p&&!ids.includes(s.p))ids.push(s.p)});return ids.map(id=>({id,test:t}))}
+function insObs(OB){if(!OB.length)return'';const lab={pos:'Styrke',neg:'Svaghed',obs:'Observation'};const ord={neg:0,pos:1,obs:2};const c=k=>OB.filter(o=>o.kind===k).length;
+  return`<details class="ins-obs"><summary>Observationer fra testen <span class="mut">${OB.length} · ${c('pos')} ${c('pos')===1?'styrke':'styrker'} · ${c('neg')} ${c('neg')===1?'svaghed':'svagheder'}</span></summary><ul>${[...OB].sort((a,b)=>ord[a.kind]-ord[b.kind]).map(o=>`<li><span class="obs-k ${o.kind}">${lab[o.kind]}</span><span><b>${esc(o.p)}</b> ${esc(o.text)}</span></li>`).join('')}</ul></details>`}
 function insTestExtra(D,t){const S=(D.sus||[]).filter(x=>x.test===t),V=(D.versions||[]).filter(x=>x.test===t);if(!S.length&&!V.length)return'';
   const dk=v=>(Math.round(v*10)/10).toString().replace('.',',');let h='<div class="ins-extra">';
   if(S.length){const m=S.reduce((a,x)=>a+x.score,0)/S.length;h+=`<div class="ins-xb"><p class="ins-ct">Oplevelse (SUS) <span class="mut">snit ${dk(m)} · gennemsnit for SUS er 68</span></p><div class="ins-sus">${[...S].sort((a,b)=>b.score-a.score).map(x=>`<span class="ins-chip${x.score<68?' low':''}">${esc(x.p)} <b>${dk(x.score)}</b></span>`).join('')}</div></div>`}
@@ -941,7 +945,7 @@ function insTop(t,ss){
     <div class="ins-more"><p>${esc(f.observation)}</p><p class="mut" style="font-size:13px">Set hos ${f.participants.map(esc).join(', ')}</p>${(f.quotes||[]).map(q=>`<p class="ins-quote">“${esc(q.text)}” <span class="mut" style="font-style:normal">${esc(q.p)}</span></p>`).join('')}${f.screen?`<button type="button" class="btn sm" data-iscr="${esc(f.screen)}">Se heatmap for skærmen</button>`:''}</div></details>`;
   const colm=(title,L)=>`<div class="ins-colm"><p class="ins-ct">${title} <span class="mut">${L.length}</span></p>${L.length?[...L].sort(by).map(card).join(''):'<p class="mut">Ingen.</p>'}</div>`;
   return `<details class="box ins-top-box" id="insBox"${INS.open?' open':''}><summary class="ins-sumh"><div><h2 class="h">Samlet resultat</h2><span class="mut" style="font-size:14px">${F.length?`${n} ${n===1?'deltager':'deltagere'} · ${iss.length} ${iss.length===1?'forbedring':'forbedringer'} · ${pos.length} ${pos.length===1?'styrke':'styrker'}`:`Ingen UX insights importeret · ${n} ${n===1?'session':'sessioner'} i platformen`}</span></div><span class="ins-tog"><span>${INS.open?'Skjul':'Vis'}</span>${CHEV}</span></summary>
-   <div class="ins-inner">${F.length?`${insTestExtra(D,t)}${[...TASKS.map(k=>({id:k.id,name:k.name})),{id:undefined,name:'Generelt (ikke knyttet til en opgave)'}].map(k=>{const FI=F.filter(f=>f.task===k.id);if(!FI.length)return'';return`<div class="ins-task"><h3 class="ins-th">${esc(k.name)}</h3><div class="ins-grid">${colm('Forbedringer',FI.filter(f=>f.kind==='issue'))}${colm('Styrker',FI.filter(f=>f.kind==='positive'))}</div></div>`}).join('')}`:`<p class="mut">${(D.findings||[]).length?`Den importerede fil har ingen fund for ${esc((TESTS.find(x=>x.id===t)||{}).name||'')}. Tilføj rækker med denne test i kolonnen Test, og importér filen igen.`:'Der er ikke importeret UX insights på denne enhed. Vælg Menu → Importér UX insights, og vælg Excel-filen.'}</p>`}
+   <div class="ins-inner">${F.length?`${insTestExtra(D,t)}${[...TASKS.map(k=>({id:k.id,name:k.name})),{id:undefined,name:'Generelt (ikke knyttet til en opgave)'}].map(k=>{const FI=F.filter(f=>f.task===k.id);const OB=(D.obs||[]).filter(o=>o.test===t&&o.task===k.id);if(!FI.length&&!OB.length)return'';return`<div class="ins-task"><h3 class="ins-th">${esc(k.name)}</h3>${FI.length?`<div class="ins-grid">${colm('Forbedringer',FI.filter(f=>f.kind==='issue'))}${colm('Styrker',FI.filter(f=>f.kind==='positive'))}</div>`:''}${insObs(OB)}</div>`}).join('')}`:`<p class="mut">${(D.findings||[]).length?`Den importerede fil har ingen fund for ${esc((TESTS.find(x=>x.id===t)||{}).name||'')}. Tilføj rækker med denne test i kolonnen Test, og importér filen igen.`:'Der er ikke importeret UX insights på denne enhed. Vælg Menu → Importér UX insights, og vælg Excel-filen.'}</p>`}
    ${D.source.synthetic?`<p class="mut" style="font-size:13px;margin-top:16px">${esc(D.source.footer)}</p>`:''}</div></details>`;
 }
 $('#vRes').addEventListener('toggle',e=>{if(e.target.id!=='insBox')return;INS.open=e.target.open;try{localStorage.setItem('oa-ins-open',INS.open?'1':'0')}catch(_){}const t=e.target.querySelector('.ins-tog span');if(t)t.textContent=INS.open?'Skjul':'Vis'},true);
@@ -1430,7 +1434,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261214160227';
+const BUILD='20261216103238';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
