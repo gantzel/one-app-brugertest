@@ -308,6 +308,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .ins-sus{display:flex;flex-wrap:wrap;gap:8px}.ins-chip{background:var(--bg);border-radius:999px;padding:4px 12px;font-size:14px}.ins-chip b{font-weight:500;margin-left:4px}.ins-chip.low{box-shadow:inset 0 0 0 1.5px var(--warn)}
 .ins-vt{font-size:14px}.ins-vt th,.ins-vt td{text-align:left}
 @media(min-width:760px){.ins-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.ins-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ins-ct{font-weight:500;font-size:16px;margin-bottom:12px}.ins-ct .mut{font-weight:400;margin-left:4px}
 .ins-card{background:var(--bg);border-radius:14px;margin-bottom:10px}
 .ins-card summary{list-style:none;cursor:pointer;padding:16px 18px;display:grid;gap:8px;color:var(--ink);font-size:16px}
@@ -388,6 +389,7 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .ins-item[open] .ins-chev{transform:rotate(180deg)}
 .ins-pill{display:inline-block;text-align:center;min-width:96px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:500;color:rgba(0,0,0,.8);white-space:nowrap;margin-top:1px}
 .ins-pos{background:#63e65f}.ins-iss{background:#fad48e}
+.ins-wk{background:#ffafa3}
 .ins-body{padding:0 0 18px;display:grid;gap:14px}
 @media(min-width:700px){.ins-body{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:108px}.ins-body .ins-wide{grid-column:1/-1}}
 .ins-lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
@@ -902,7 +904,7 @@ function insParse(rows){
   const findings=[],skipped=[],parts={a:new Set(),b:new Set()};
   const sl={a:insScreenList('a'),b:insScreenList('b')};const sk=(t,v)=>{const n=norm(v).replace(/^skærm: /,'').replace(/: /g,' – ');if(!n)return undefined;const m=sl[t].find(x=>norm(x.label)===n);return m?m.key:null};
   rows.slice(hi+1).forEach((r,i)=>{const g=k=>C[k]>=0?String(r[C[k]]||'').trim():'';const line=hi+i+2;if(!r.some(c=>String(c||'').trim()))return;
-    const tv=/^m/i.test(g('test'))?'b':/^c/i.test(g('test'))?'a':null;const title=g('title');const kind=/^s/i.test(g('kind'))?'positive':/^f/i.test(g('kind'))?'issue':null;
+    const tv=/^m/i.test(g('test'))?'b':/^c/i.test(g('test'))?'a':null;const title=g('title');const kind=/^(sv|neg|w)/i.test(g('kind'))?'weakness':/^s/i.test(g('kind'))?'positive':/^f/i.test(g('kind'))?'issue':null;
     const ps=g('parts').split(/[;,]/).map(s=>s.trim()).filter(Boolean);const tk=g('task').match(/\d/);
     const miss=[!tv&&'test',!title&&'titel',!kind&&'type',!ps.length&&'deltagere'].filter(Boolean);
     if(miss.length){skipped.push(`Række ${line}: mangler ${miss.join(', ')}`);return}
@@ -938,7 +940,7 @@ function insBanner(){const D=INS.data;let h='';
   return h}
 /* ---------- UX Insights (UI) ---------- */
 const INS={data:null,msg:null,kind:'all',open:(()=>{try{return localStorage.getItem('oa-ins-open')==='1'}catch(e){return false}})()};
-const KIND={issue:{l:'Forbedring',c:'ins-iss'},positive:{l:'Styrke',c:'ins-pos'}};
+const KIND={issue:{l:'Forbedring',c:'ins-iss'},positive:{l:'Styrke',c:'ins-pos'},weakness:{l:'Svaghed',c:'ins-wk'}};
 const CHEV='<svg class="ins-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 loadInsights().then(d=>{INS.data=d;if(view==='res')renderRes()}).catch(()=>{});
 function insParts(D,t,ss){const ids=D.participants.filter(p=>p.test===t).map(p=>p.id);if(!(D.source||{}).synthetic)(ss||[]).forEach(s=>{if(s.p&&!ids.includes(s.p))ids.push(s.p)});return ids.map(id=>({id,test:t}))}
@@ -955,14 +957,14 @@ function insTop(t,ss){
   const parts=[...new Set(ss.map(s=>s.p))];
   const col=id=>{const i=parts.indexOf(id);return i>=0?COLS[i%COLS.length]:COLS[P.findIndex(p=>p.id===id)%COLS.length]};
   const dots=ids=>`<span class="ins-dots" aria-label="${ids.length} af ${P.length} deltagere">${P.map(p=>`<i style="${ids.includes(p.id)?'background:'+col(p.id):''}" title="${esc(p.id)}"></i>`).join('')}</span>`;
-  const n=P.length,iss=F.filter(f=>f.kind==='issue'),pos=F.filter(f=>f.kind==='positive');
+  const n=P.length,iss=F.filter(f=>f.kind==='issue'),pos=F.filter(f=>f.kind==='positive'),wk=F.filter(f=>f.kind==='weakness');
   const by=(a,b)=>b.participants.length-a.participants.length;
   const open=new Set([...document.querySelectorAll('#resBody details.ins-card[open]')].map(d=>d.dataset.id));
-  const card=f=>`<details class="ins-card" data-id="${esc(f.id)}"${open.has(f.id)?' open':''}><summary><b>${esc(f.title)}</b><span class="ins-meta2"><span>${f.kind==='issue'?'Set hos':'Gjaldt'} <b class="ins-n">${f.participants.length} af ${n}</b></span>${f.screen?`<span class="mut">${esc(scrLabel(f.screen))}</span>`:''}</span><span class="ins-rec"><span class="mut">Anbefaling:</span> ${esc(f.rec)}</span></summary>
-    <div class="ins-more"><p>${esc(f.observation)}</p><p class="mut" style="font-size:13px">Set hos ${f.participants.map(esc).join(', ')}</p>${(f.quotes||[]).map(q=>`<p class="ins-quote">“${esc(q.text)}” <span class="mut" style="font-style:normal">${esc(q.p)}</span></p>`).join('')}${f.screen?`<button type="button" class="btn sm" data-iscr="${esc(f.screen)}">Se heatmap for skærmen</button>`:''}</div></details>`;
+  const card=f=>`<details class="ins-card" data-id="${esc(f.id)}"${open.has(f.id)?' open':''}><summary><b>${esc(f.title)}</b><span class="ins-meta2"><span>${f.kind==='positive'?'Gjaldt':'Set hos'} <b class="ins-n">${f.participants.length} af ${n}</b></span>${f.screen?`<span class="mut">${esc(scrLabel(f.screen))}</span>`:''}</span>${f.rec?`<span class="ins-rec"><span class="mut">Anbefaling:</span> ${esc(f.rec)}</span>`:''}</summary>
+    <div class="ins-more">${f.observation?`<p style="white-space:pre-line">${esc(f.observation)}</p>`:''}<p class="mut" style="font-size:13px">Set hos ${f.participants.map(esc).join(', ')}</p>${(f.quotes||[]).map(q=>`<p class="ins-quote">“${esc(q.text)}” <span class="mut" style="font-style:normal">${esc(q.p)}</span></p>`).join('')}${f.screen?`<button type="button" class="btn sm" data-iscr="${esc(f.screen)}">Se heatmap for skærmen</button>`:''}</div></details>`;
   const colm=(title,L)=>`<div class="ins-colm"><p class="ins-ct">${title} <span class="mut">${L.length}</span></p>${L.length?[...L].sort(by).map(card).join(''):'<p class="mut">Ingen.</p>'}</div>`;
-  return `<details class="box ins-top-box" id="insBox"${INS.open?' open':''}><summary class="ins-sumh"><div><h2 class="h">Samlet resultat</h2><span class="mut" style="font-size:14px">${F.length?`${n} ${n===1?'deltager':'deltagere'} · ${iss.length} ${iss.length===1?'forbedring':'forbedringer'} · ${pos.length} ${pos.length===1?'styrke':'styrker'}`:`Ingen UX insights importeret · ${n} ${n===1?'session':'sessioner'} i platformen`}</span></div><span class="ins-tog"><span>${INS.open?'Skjul':'Vis'}</span>${CHEV}</span></summary>
-   <div class="ins-inner">${F.length?`${insTestExtra(D,t)}${[...TASKS.map(k=>({id:k.id,name:k.name})),{id:undefined,name:'Generelt (ikke knyttet til en opgave)'}].map(k=>{const FI=F.filter(f=>f.task===k.id);const OB=(D.obs||[]).filter(o=>o.test===t&&o.task===k.id);if(!FI.length&&!OB.length)return'';return`<div class="ins-task"><h3 class="ins-th">${esc(k.name)}</h3>${FI.length?`<div class="ins-grid">${colm('Forbedringer',FI.filter(f=>f.kind==='issue'))}${colm('Styrker',FI.filter(f=>f.kind==='positive'))}</div>`:''}${insObs(OB)}</div>`}).join('')}`:`<p class="mut">${(D.findings||[]).length?`Den importerede fil har ingen fund for ${esc((TESTS.find(x=>x.id===t)||{}).name||'')}. Tilføj rækker med denne test i kolonnen Test, og importér filen igen.`:'Der er ikke importeret UX insights på denne enhed. Vælg Menu → Importér UX insights, og vælg Excel-filen.'}</p>`}
+  return `<details class="box ins-top-box" id="insBox"${INS.open?' open':''}><summary class="ins-sumh"><div><h2 class="h">Samlet resultat</h2><span class="mut" style="font-size:14px">${F.length?`${n} ${n===1?'deltager':'deltagere'} · ${wk.length?`${wk.length} ${wk.length===1?'svaghed':'svagheder'} · `:''}${pos.length} ${pos.length===1?'styrke':'styrker'} · ${iss.length} ${iss.length===1?'forbedring':'forbedringer'}`:`Ingen UX insights importeret · ${n} ${n===1?'session':'sessioner'} i platformen`}</span></div><span class="ins-tog"><span>${INS.open?'Skjul':'Vis'}</span>${CHEV}</span></summary>
+   <div class="ins-inner">${F.length?`${insTestExtra(D,t)}${[...TASKS.map(k=>({id:k.id,name:k.name})),{id:undefined,name:'Generelt (ikke knyttet til en opgave)'}].map(k=>{const FI=F.filter(f=>f.task===k.id);const OB=(D.obs||[]).filter(o=>o.test===t&&o.task===k.id);if(!FI.length&&!OB.length)return'';return`<div class="ins-task"><h3 class="ins-th">${esc(k.name)}</h3>${FI.length?`<div class="ins-grid${F.some(f=>f.kind==='weakness')?' c3':''}">${F.some(f=>f.kind==='weakness')?colm('Svagheder',FI.filter(f=>f.kind==='weakness')):''}${colm('Styrker',FI.filter(f=>f.kind==='positive'))}${colm('Forbedringer',FI.filter(f=>f.kind==='issue'))}</div>`:''}${insObs(OB)}</div>`}).join('')}`:`<p class="mut">${(D.findings||[]).length?`Den importerede fil har ingen fund for ${esc((TESTS.find(x=>x.id===t)||{}).name||'')}. Tilføj rækker med denne test i kolonnen Test, og importér filen igen.`:'Der er ikke importeret UX insights på denne enhed. Vælg Menu → Importér UX insights, og vælg Excel-filen.'}</p>`}
    ${D.source.synthetic?`<p class="mut" style="font-size:13px;margin-top:16px">${esc(D.source.footer)}</p>`:''}</div></details>`;
 }
 $('#vRes').addEventListener('toggle',e=>{if(e.target.id!=='insBox')return;INS.open=e.target.open;try{localStorage.setItem('oa-ins-open',INS.open?'1':'0')}catch(_){}const t=e.target.querySelector('.ins-tog span');if(t)t.textContent=INS.open?'Skjul':'Vis'},true);
