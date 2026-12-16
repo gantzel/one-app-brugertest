@@ -347,6 +347,12 @@ label{display:grid;gap:6px;font-size:14px;font-weight:500}
 .sus-lab{position:relative;height:40px;margin:8px 2px 0}.sus-lab div{position:absolute;top:0;text-align:center;font-size:11px;line-height:1.25;display:flex;flex-direction:column;align-items:center;overflow:hidden}.sus-lab b{font-weight:500}.sus-lab span{color:var(--mut,#666)}
 .sus-ax{position:relative;height:16px;margin:2px 2px 0;font-size:11px;color:var(--mut,#666)}.sus-ax span{position:absolute;transform:translateX(-50%)}.sus-ax .ax0{transform:none}.sus-ax .ax100{transform:translateX(-100%)}
 @media(max-width:700px){.sus-mk.hi span{left:auto;right:-10px;bottom:26px}.sus-scale p.mut{margin-bottom:64px!important}.sus-lab{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px}.sus-lab div{position:static;width:auto!important;flex-direction:row;gap:6px;justify-content:flex-start}}
+.th-lead{font-size:17px;line-height:1.5;margin:14px 0 4px}
+.th-g{display:grid;gap:12px;margin-top:14px}@media(min-width:760px){.th-g{grid-template-columns:1fr 1fr}}
+.th-i{background:var(--bg);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}.th-i h3{font-size:16px;font-weight:500;margin:0}.th-i p{margin:0;font-size:14px;line-height:1.5}
+.th-refs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:4px}.th-refs .mut{font-size:12px;margin-left:4px}
+.th-chip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;background:#fff;border:1.5px solid #ccc;white-space:nowrap}.th-chip i{font-style:normal;font-size:10px;opacity:.7}.th-chip.a{border-color:#2b6cff;color:#1e4fc2}.th-chip.b{border-color:#111;color:#111}
+.th-all{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.th-all summary{cursor:pointer;font-weight:500;padding:4px 0}.th-p{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-size:14px;line-height:1.45}.th-p ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .ana-how{margin-top:16px}.ana-how ul{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5}.ana-how li{margin:4px 0}
 .ins-msg{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-left:4px solid #63e65f;margin-bottom:16px}
 .ins-msg.bad{border-left-color:#ff786e}.ins-msg ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
@@ -906,19 +912,22 @@ function insParse(rows){
   return{findings,skipped,participants:[...[...parts.a].map(id=>({id,test:'a'})),...[...parts.b].map(id=>({id,test:'b'}))]};
 }
 const VERS=[{n:1,name:'Conversational'},{n:2,name:'Conversational with menu'},{n:3,name:'Combo'},{n:4,name:'Module based'},{n:5,name:'Static'}];
-function insExtra(sheets){const out={sus:[],versions:[],hyps:[],obs:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
+function insExtra(sheets){const out={sus:[],versions:[],hyps:[],obs:[],themes:[],answers:[]};if(!sheets)return out;const norm=s=>String(s||'').trim().toLowerCase();
   const tbl=(rows,need)=>{if(!rows)return[];const hi=rows.findIndex(r=>need.every(n=>r.some(c=>norm(c).startsWith(n))));if(hi<0)return[];const H=rows[hi].map(norm);const ix=n=>H.findIndex(h=>h.startsWith(n));return rows.slice(hi+1).filter(r=>r.some(c=>String(c||'').trim())).map(r=>k=>String(r[ix(k)]??'').trim())};
   const tv=v=>/^m/i.test(v)?'b':/^c/i.test(v)?'a':null;
   tbl(sheets['sus'],['respondent','test','sus']).forEach(g=>{const sc=parseFloat(g('sus').replace(',','.'));const t=tv(g('test'));if(g('respondent')&&t&&isFinite(sc))out.sus.push({p:g('respondent'),test:t,score:sc})});
   tbl(sheets['versioner'],['respondent','foretr']).forEach(g=>{const nums=v=>(v.match(/[1-5]/g)||[]).map(Number);const t=tv(g('test')),pr=nums(g('foretr'))[0]||null,ng=nums(g('fravalg'));if(!g('respondent')||!t||(!pr&&!ng.length))return;out.versions.push({p:g('respondent'),test:t,pref:pr,neg:ng})});
   tbl(sheets['observationer'],['respondent','test','opgave','observation']).forEach(g=>{const t=tv(g('test')),n=(g('opgave').match(/[1-6]/)||[])[0],ty=g('type').toLowerCase();if(!g('observation')||!t)return;out.obs.push({p:g('respondent'),test:t,task:n?'t'+n:undefined,kind:/^st|^pos/.test(ty)?'pos':/^sv|^neg|^w/.test(ty)?'neg':'obs',text:g('observation')})});
+  const sk=v=>/^ai/i.test(v)?'ai':/^nav/i.test(v)?'nav':null;
+  tbl(sheets['temaer'],['sektion','tema']).forEach(g=>{const k=sk(g('sektion'));if(k&&g('tema'))out.themes.push({sec:k,title:g('tema'),text:g('opsummering'),refs:(g('respondent').match(/R\d+/g)||[])})});
+  tbl(sheets['svar'],['sektion','respondent','svar']).forEach(g=>{const k=sk(g('sektion'));if(k&&g('svar'))out.answers.push({sec:k,p:g('respondent'),test:tv(g('test')),text:g('svar')})});
   tbl(sheets['hypoteser'],['hypotese','dom']).forEach(g=>{if(g('hypotese'))out.hyps.push({theme:g('tema'),h:g('hypotese'),v:g('dom'),ev:g('belæg'),why:g('begrundelse')})});
   return out}
 async function insImport(file){
   try{const buf=await file.arrayBuffer();const rows=/\.csv$/i.test(file.name)?readCsv(new TextDecoder().decode(buf)):await readXlsx(buf);
     const r=insParse(rows);if(!r.findings.length)throw new Error('Filen indeholdt ingen fund. '+(r.skipped[0]||''));const x=insExtra(rows.sheets);
-    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions,hyps:x.hyps,obs:x.obs};
-    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''}${x.obs.length?`, ${x.obs.length} observationer`:''}${x.hyps.length?`, ${x.hyps.length} hypoteser`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
+    const data={source:{label:'Importeret',synthetic:false,file:file.name,at:Date.now(),footer:''},participants:r.participants,findings:r.findings,sus:x.sus,versions:x.versions,hyps:x.hyps,obs:x.obs,themes:x.themes,answers:x.answers};
+    localStorage.setItem(INS_KEY,JSON.stringify(data));INS.data=data;INS.msg={ok:true,text:`${r.findings.length} fund${x.sus.length?`, SUS for ${x.sus.length} respondenter`:''}${x.versions.length?`, foretrukken version for ${x.versions.length}`:''}${x.obs.length?`, ${x.obs.length} observationer`:''}${x.answers.length?`, ${x.answers.length} svar om AI og navigation`:''}${x.hyps.length?`, ${x.hyps.length} hypoteser`:''} indlæst fra ${file.name}.`,skipped:r.skipped};
   }catch(e){INS.msg={ok:false,text:'Filen kunne ikke indlæses: '+(e.message||e),skipped:[]}}
   renderRes();
 }
@@ -1248,10 +1257,20 @@ function renderCmp(all){
     return{t,n,v:[n,n?fmtT(med(dur)):'–',n?(tot/n).toFixed(1).replace('.',','):'–',tot?Math.round(dead/tot*100)+' %':'–',first.length?fmtT(med(first)):'–',n?own:'–']}});
   const H=['Sessioner','Varighed (median)','Klik pr. session','Klik uden funktion','Tid til første klik (median)','Spørgsmål skrevet selv'];
   $('#kpis').innerHTML='';
-  $('#resBody').innerHTML=insBanner()+insAnalysis(all)+insHyps()+`<div class="box"><h2 class="h">Conversational og Module based side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
+  $('#resBody').innerHTML=insBanner()+insAnalysis(all)+insThemes('ai','Oplevelsen af AI','Spørgsmål om AI og digital modenhed')+insThemes('nav','Navigation og interaktion','Spørgsmål om navigation og interaktion')+insHyps()+`<div class="box"><h2 class="h">Conversational og Module based side om side</h2><div style="overflow-x:auto"><table class="cmp"><thead><tr><th></th>${rows.map(r=>`<th>${esc(r.t.name)}${r.t.desc?`<br><span class="mut" style="font-weight:400">${esc(r.t.desc)}</span>`:''}</th>`).join('')}</tr></thead><tbody>${H.map((h,i)=>`<tr><td>${h}</td>${rows.map(r=>`<td class="num">${esc(r.v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note mut">Heatmaps vises under hver test for sig, fordi de to apps er bygget forskelligt. Med få deltagere pr. test er tallene en pejling, ikke et bevis.</p></div>`;
 }
 /* ---------- Sammenligning: regler for analysen (kører lokalt på enhedens data) ---------- */
 const ANA={minSess:2,deadConfirm:30,minClicks:5};
+function insThemes(sec,title,sub){const D=INS.data||{};const T=(D.themes||[]).filter(t=>t.sec===sec),AN=(D.answers||[]).filter(a=>a.sec===sec);if(!T.length&&!AN.length)return'';
+  const tOf=p=>{const a=AN.find(x=>x.p===p);if(a&&a.test)return a.test;const q=(D.participants||[]).find(x=>x.id===p);return q?q.test:null};
+  const nm=t=>(TESTS.find(x=>x.id===t)||{}).name||'';
+  const chip=p=>{const t=tOf(p);return`<span class="th-chip ${t||''}" title="${esc(nm(t))}">${esc(p)}<i>${t==='a'?'C':t==='b'?'M':''}</i></span>`};
+  const lead=T.find(t=>/^samlet/i.test(t.title));const items=T.filter(t=>t!==lead);
+  const ps=[...new Set(AN.map(a=>a.p))].sort((a,b)=>(tOf(a)||'').localeCompare(tOf(b)||'')||a.localeCompare(b,undefined,{numeric:true}));
+  return`<div class="box th"><h2 class="h">${esc(title)}</h2><p class="mut" style="font-size:14px;margin:4px 0 0">${esc(sub)} · ${ps.length} respondenter · <span class="th-chip a">C<i></i></span> = Conversational, <span class="th-chip b">M<i></i></span> = Module based</p>
+  ${lead?`<p class="th-lead">${esc(lead.text)}</p>`:''}
+  <div class="th-g">${items.map(t=>`<div class="th-i"><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><div class="th-refs">${t.refs.map(chip).join('')}<span class="mut">${(()=>{const a=t.refs.filter(r=>tOf(r)==='a').length,b=t.refs.filter(r=>tOf(r)==='b').length;return`${a} C · ${b} M`})()}</span></div></div>`).join('')}</div>
+  ${AN.length?`<details class="th-all"><summary>Alle svar (${AN.length})</summary>${ps.map(p=>`<div class="th-p"><div>${chip(p)}</div><ul>${AN.filter(a=>a.p===p).map(a=>`<li>${esc(a.text)}</li>`).join('')}</ul></div>`).join('')}</details>`:''}</div>`}
 function insHyps(){const H=((INS.data||{}).hyps)||[];if(!H.length)return'';
   const cls=v=>/^ikke/i.test(v)?'no':/^bekræft/i.test(v)?'yes':'part';
   const cnt={yes:0,part:0,no:0};H.forEach(h=>cnt[cls(h.v)]++);
@@ -1453,7 +1472,7 @@ $('#impGo').addEventListener('click',async()=>{
 });
 if(standalone)document.documentElement.classList.add('app');
 // Auto-opdatering: tjek om der ligger en nyere version, når appen åbnes eller vender tilbage
-const BUILD='20261216104521';
+const BUILD='20261216105304';
 async function checkUpdate(){
   if(view==='test'||!/^https?:/.test(location.protocol))return;
   try{const t=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'');const m=t.match(/const BUILD='([^']+)'/);
