@@ -859,7 +859,7 @@ function mbGeo(r,k){
   return g;
 }
 
-document.addEventListener('pointerdown',e=>{if(view!=='test')return;const k=document.querySelector('#fwrap .corner');if(!k)return;const r=k.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;const n=Date.now();taps=taps.filter(x=>n-x<1000);taps.push(n);if(taps.length>=3){taps=[];setTimeout(openPanel,0)}},true);
+document.addEventListener('pointerdown',e=>{if(view!=='test')return;const k=document.querySelector('#fwrap .corner');if(!k)return;const r=k.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;e.__fc=1;const n=Date.now();taps=taps.filter(x=>n-x<1000);taps.push(n);if(taps.length>=3){const t0=taps[0];taps=[];e.__fcOpen=1;if(cur){const from=t0-cur.st-50;cur.ev=cur.ev.filter(v=>!(v.fc&&v.t>=from));persist(cur)}setTimeout(openPanel,0)}},true);
 document.addEventListener('focusin',()=>{if(fr&&view==='test')fit()});document.addEventListener('focusout',()=>setTimeout(()=>{if(fr&&view==='test')fit()},50));
 
 /* ---------- UX Insights: import fra Excel/CSV (læses kun lokalt i browseren) ---------- */
@@ -981,7 +981,11 @@ function setStatus(){
   const m={wait:['Forbinder til lageret…',1],ok:['Data gemmes i artefaktet og kan ses fra alle dine enheder',1],slow:['Lageret svarer ikke endnu – data gemmes lokalt imens',0],off:['Data gemmes på denne enhed',1],err:['Kunne ikke gemme i lageret – data gemmes lokalt',0]}[dbState];
   t.textContent=m[0];d.className='dot'+(m[1]?'':' off');
 }
-const allSessions=()=>{const m=new Map(typeof DEMO_SESSIONS!=='undefined'?Object.entries(DEMO_SESSIONS):[]);Object.entries(local).forEach(([k,v])=>m.set(k,v));for(const[k,v]of remote)m.set(k,v);return[...m.entries()].map(([id,s])=>({id,...s})).filter(s=>s&&Array.isArray(s.ev)).sort((a,b)=>(+b.st||0)-(+a.st||0))};
+/* Facilitator-tryk (3 hurtige tryk i øverste venstre hjørne) tæller ikke med. Ældre sessioner gemte dem, så de fjernes her. */
+function dropCornerTaps(ev){const inZ=v=>v&&v.ty==='c'&&+v.x<=90&&+v.y<=150;const cl=ev.map((v,i)=>({v,i})).filter(o=>o.v&&o.v.ty==='c');const drop=new Set();
+  for(let a=0;a<cl.length;a++){if(!inZ(cl[a].v))continue;let b=a;while(b+1<cl.length&&inZ(cl[b+1].v)&&(+cl[b+1].v.t)-(+cl[a].v.t)<1000)b++;if(b-a>=2){for(let k=a;k<=b;k++)drop.add(cl[k].i);a=b}}
+  return drop.size?ev.filter((v,i)=>!drop.has(i)):ev}
+const allSessions=()=>{const m=new Map(typeof DEMO_SESSIONS!=='undefined'?Object.entries(DEMO_SESSIONS):[]);Object.entries(local).forEach(([k,v])=>m.set(k,v));for(const[k,v]of remote)m.set(k,v);return[...m.entries()].map(([id,s])=>({id,...s})).filter(s=>s&&Array.isArray(s.ev)).map(s=>({...s,ev:dropCornerTaps(s.ev)})).sort((a,b)=>(+b.st||0)-(+a.st||0))};
 (async()=>{
   try{db=window.claude&&claude.use?await claude.use('db'):null}catch(e){db=null}
   if(!db){dbState='off';setStatus();return}
@@ -1089,13 +1093,13 @@ window.addEventListener('resize',fit);
 function log(o){if(!cur)return;o.t=Date.now()-cur.st;const op=cur.o;if(op&&o.o===undefined)o.o=op;cur.ev.push(o);persist(cur)}
 function wsGeo(r,k){const sc=fr&&fr.querySelector('.ws-sc');if(!sc)return{};const b=fr.querySelector('.ws-bar');return{ssy:Math.round(sc.scrollTop),wt:Math.round((sc.getBoundingClientRect().top-r.top)/k),wb:Math.round((b.getBoundingClientRect().top-r.top)/k)}}
 function rec(e){
-  if(!cur||$('#panel').classList.contains('hide')===false)return;
+  if(!cur||e.__fcOpen||$('#panel').classList.contains('hide')===false)return;
   const r=fr.getBoundingClientRect(),k=r.width/W;
   const x=Math.round((e.clientX-r.left)/k*10)/10,y=Math.round((e.clientY-r.top)/k*10)/10;
   const el=e.target.closest('[data-t]');let hx,hy;
   if(el&&el.hasAttribute('data-hdr')){const b=el.getBoundingClientRect();hx=Math.round((e.clientX-b.left)/b.width*100)/100;hy=Math.round((e.clientY-b.top)/b.height*100)/100}
-  if(cur.tv==='b'){log({ty:'c',x,y,o:(TASKS[mbLay(MS)-1]||TASKS[0]).name,s:mbKey(MS,mbNow()),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,h:fr.offsetHeight,...mbGeo(r,k)});return}
-  log({ty:'c',x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,...wsGeo(r,k),dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
+  if(cur.tv==='b'){log({ty:'c',...(e.__fc?{fc:1}:{}),x,y,o:(TASKS[mbLay(MS)-1]||TASKS[0]).name,s:mbKey(MS,mbNow()),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,h:fr.offsetHeight,...mbGeo(r,k)});return}
+  log({ty:'c',...(e.__fc?{fc:1}:{}),x,y,hx,hy,s:screenOf(turns),el:el?el.dataset.t:'Tomt område',d:!el||el.hasAttribute('data-dead')?1:0,sy:Math.round(fr.querySelector('.scroll').scrollTop),h:fr.offsetHeight,...wsGeo(r,k),dt:Math.round((fr.querySelector('.dock').getBoundingClientRect().top-r.top)/k*10)/10});
 }
 // "Tænke"-tid før svaret kommer, og ventetid før webshoppen åbner (3x de oprindelige 650 ms og 2500 ms)
 const THINK=1950,SHOPWAIT=5000;
